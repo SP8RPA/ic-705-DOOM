@@ -36,8 +36,8 @@ static void dec(uint32_t v) { char t[11]; int n = 0; do t[n++] = (char)('0' + v 
 
 static void fail(const char *why, uint32_t code)
 {
-    con_color(0xF800); con_puts("BLAD: "); con_puts(why); con_puts("  kod "); hex8(code); con_putc('\n');
-    con_color(0xFFFF); say("restart radia za ok. 30 s...\n");
+    con_color(0xF800); con_puts("ERROR: "); con_puts(why); con_puts("  code "); hex8(code); con_putc('\n');
+    con_color(0xFFFF); say("radio restarts in about 30 s...\n");
     plat_idle_ms(30000);
     plat_reset();
 }
@@ -63,27 +63,27 @@ void loader_main(void)
     plat_hw_init();
     dma_stop();
     con_init();
-    con_color(0xFFE0); say("IC-705 DOOM  program startowy  SP8RPA\n"); con_color(0xFFFF);
-    if (sd_init() < 0) fail("karta SD", sd_last_err);
-    if (fat_mount() < 0) fail("FAT na karcie", sd_last_err);
+    con_color(0xFFE0); say("IC-705 DOOM loader\n"); say("Modified firmware by SP8RPA\n"); con_color(0xFFFF);
+    if (sd_init() < 0) fail("SD card", sd_last_err);
+    if (fat_mount() < 0) fail("FAT on the SD card", sd_last_err);
     fat_file_t f;
-    if (fat_open("DOOM/DOOM.BIN", &f) < 0) fail("brak pliku DOOM/DOOM.BIN", 0);
-    if (f.size < 64 || f.size > LOAD_MAX) fail("zly rozmiar DOOM.BIN", f.size);
-    con_puts("DOOM.BIN "); dec(f.size); say(" B, wczytuje...\n");
+    if (fat_open("DOOM/DOOM.BIN", &f) < 0) fail("file DOOM/DOOM.BIN not found", 0);
+    if (f.size < 64 || f.size > LOAD_MAX) fail("bad DOOM.BIN size", f.size);
+    con_puts("DOOM.BIN "); dec(f.size); say(" B, loading...\n");
     uint8_t *dst = (uint8_t *)LOAD_AT;
     uint32_t t0 = plat_ms(), got = 0;
     while (got < f.size) {
         uint32_t k = f.size - got > 65536 ? 65536 : f.size - got;
-        if (fat_read(&f, dst + got, k) != k) fail("odczyt DOOM.BIN", sd_last_err);
+        if (fat_read(&f, dst + got, k) != k) fail("reading DOOM.BIN", sd_last_err);
         got += k;
     }
     uint32_t ms = plat_ms() - t0;
-    con_puts("wczytane w "); dec(ms); say(" ms\n");
-    if (memcmp(dst + 4, "IC705DOOM", 9) != 0) fail("to nie jest DOOM.BIN dla IC-705", *(uint32_t *)(dst + 4));
-    if (*(uint32_t *)(dst + 16) != f.size) fail("dlugosc w pliku", *(uint32_t *)(dst + 16));
+    con_puts("loaded in "); dec(ms); say(" ms\n");
+    if (memcmp(dst + 4, "IC705DOOM", 9) != 0) fail("not a DOOM.BIN for the IC-705", *(uint32_t *)(dst + 4));
+    if (*(uint32_t *)(dst + 16) != f.size) fail("length in file", *(uint32_t *)(dst + 16));
     uint32_t want = *(uint32_t *)(dst + 20), have = crc32(dst + 24, f.size - 24);
-    if (want != have) fail("CRC32 (plik uszkodzony)", have);
-    con_puts("CRC32 "); hex8(have); say(" OK -- start Dooma\n");
+    if (want != have) fail("CRC32 (file damaged)", have);
+    con_puts("CRC32 "); hex8(have); say(" OK -- starting Doom\n");
     /* kod zapisany przez dane -> pamiec podreczna rozkazow */
     for (uintptr_t a = LOAD_AT & ~31u; a < LOAD_AT + f.size; a += 32)
         __asm__ volatile("mcr p15, 0, %0, c7, c10, 1" ::"r"(a) : "memory");      /* DCCMVAC */
@@ -92,7 +92,7 @@ void loader_main(void)
     *(volatile uint32_t *)0x3FFFF730u = 0;
     __asm__ volatile("dsb\n mcr p15, 0, %0, c7, c5, 0\n mcr p15, 0, %0, c7, c5, 6\n dsb\n isb" ::"r"(0) : "memory");
     ((void (*)(void))LOAD_AT)();
-    fail("Doom wrocil", 0);
+    fail("Doom returned", 0);
 }
 
 /* wolane z kafelka (doom_tile.S), nie wraca */

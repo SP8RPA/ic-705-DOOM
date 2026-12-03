@@ -283,7 +283,45 @@ double sqrt(double x)
     for (int i = 0; i < 40; i++) r = 0.5 * (r + x / r);
     return r;
 }
-double pow(double a, double b) { double r = 1; for (long i = (long)b; i > 0; i--) r *= a; return r; }
+/* log/exp/pow/log10 -- potrzebne tylko do jednorazowego liczenia tablic emulatora OPL (dbopl.c) */
+typedef union { double d; uint64_t u; } dbits_t;
+static double ic_ldexp(double x, int e)
+{
+    while (e > 1000) { x *= 0x1p1000; e -= 1000; }
+    while (e < -1000) { x *= 0x1p-1000; e += 1000; }
+    dbits_t b = { .u = (uint64_t)(e + 1023) << 52 };
+    return x * b.d;
+}
+double log(double x)
+{
+    if (x <= 0) return -1e308;
+    dbits_t b = { .d = x };
+    int e = (int)((b.u >> 52) & 0x7FF) - 1023;
+    b.u = (b.u & 0x000FFFFFFFFFFFFFull) | 0x3FF0000000000000ull;   /* m w [1,2) */
+    double m = b.d;
+    if (m > 1.4142135623730951) { m *= 0.5; e++; }
+    double t = (m - 1) / (m + 1), t2 = t * t, term = t, s = 0;
+    for (int k = 1; k < 40; k += 2) { s += term / k; term *= t2; }
+    return 2 * s + e * 0.6931471805599453;
+}
+double exp(double x)
+{
+    if (x > 709) return 1e308;
+    if (x < -745) return 0;
+    double kf = x / 0.6931471805599453;
+    int k = (int)(kf < 0 ? kf - 0.5 : kf + 0.5);
+    double r = x - k * 0.6931471805599453, t = 1, s = 1;
+    for (int i = 1; i < 25; i++) { t *= r / i; s += t; }
+    return ic_ldexp(s, k);
+}
+double log10(double x) { return log(x) / 2.302585092994046; }
+double pow(double a, double b)
+{
+    long bi = (long)b;
+    if ((double)bi == b && bi >= 0 && bi < 64) { double r = 1; for (long i = bi; i > 0; i--) r *= a; return r; }
+    if (a <= 0) return 0;
+    return exp(b * log(a));
+}
 double atan2(double y, double x) { (void)y; (void)x; return 0; }
 
 /* ------------------------------------------------------------------ printf */
@@ -489,7 +527,7 @@ int usleep(unsigned us) { plat_idle_ms(us / 1000); return 0; }
 
 /* ------------------------------------------------------------------ koniec programu */
 void ic_halt(const char *why) __attribute__((noreturn));
-void exit(int c) { char b[48]; snprintf(b, sizeof b, "koniec programu (kod %d)", c); ic_halt(b); }
+void exit(int c) { char b[48]; snprintf(b, sizeof b, "program ended (code %d)", c); ic_halt(b); }
 void abort(void) { ic_halt("abort"); }
 void ic_assert_fail(const char *e, const char *f, int l)
 {

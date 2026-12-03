@@ -133,7 +133,7 @@ void ic_sound_start(void)
     DG_music_module = music_opl_module;                 /* przed I_InitMusic w doomgeneric_Create */
     memset(abuf, 0, sizeof abuf);
     out_ok = plat_audio_start(abuf[0], abuf[1], FR) == 0;
-    printf("dzwiek: %s\n", out_ok ? "SSIF0 48 kHz, 8 kanalow + muzyka OPL" : "brak");
+    printf("sound: %s\n", out_ok ? "SSIF0 48 kHz, 8 channels + OPL music" : "none");
 }
 
 void I_InitTimidityConfig(void) { }

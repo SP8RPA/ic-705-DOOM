@@ -2,14 +2,16 @@
  * Copyright (C) 2026 SP8RPA
  * SPDX-License-Identifier: GPL-3.0-or-later, with an additional term under section 7(b):
  * see LICENSE and ADDITIONAL_TERMS.md in the repository root. */
-// Sterownik OPL dla IC-705: programowy uklad OPL3 (Nuked OPL3, opl3.c) bez SDL i bez watkow.
+// Sterownik OPL dla IC-705: programowy uklad OPL (DOSBox DBOPL, dbopl.c) bez SDL i bez watkow.
+// DBOPL zamiast Nuked OPL3: ok. 12x mniej obliczen (pomiar callgrind: 12 mln vs 152 mln
+// instrukcji na sekunde muzyki), Nuked zabieral wiekszosc procesora i gra zwalniala.
 // Na podstawie chocolate-doom opl/opl_sdl.c (GPL-2.0+): ta sama obsluga kolejki wywolan
 // i licznikow, ale probki generuje ic_music_mix() wolane z miksera dzwieku (sound_ic705.c).
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
-#include "opl3.h"
+#include "dbopl.h"
 #include "opl.h"
 #include "opl_internal.h"
 #include "opl_queue.h"
@@ -28,7 +30,7 @@ static opl_callback_queue_t *callback_queue;
 static uint64_t current_time;
 static int opl_paused;
 static uint64_t pause_offset;
-static opl3_chip opl_chip;
+static Chip opl_chip;
 static int opl_opl3mode;
 static int register_num = 0;
 static int running = 0;
@@ -53,7 +55,7 @@ static void AdvanceTime(unsigned int nsamples)
 /* n ramek stereo int16 (przeplatane L,R) -- dodawane do out (z nasyceniem) */
 void ic_music_mix(int *out_l, int *out_r, int n)
 {
-    static int16_t tmp[2 * 512];
+    static Bit32s tmp[2 * 512];
     if (!running) return;
     int filled = 0;
     while (filled < n)
@@ -71,11 +73,23 @@ void ic_music_mix(int *out_l, int *out_r, int n)
         if (nsamples > 512) nsamples = 512;
         if (nsamples)
         {
-            OPL3_GenerateStream(&opl_chip, tmp, (uint32_t) nsamples);
-            for (unsigned i = 0; i < nsamples; i++)
+            if (opl_opl3mode)
             {
-                out_l[filled + i] += tmp[2 * i];
-                out_r[filled + i] += tmp[2 * i + 1];
+                Chip__GenerateBlock3(&opl_chip, (Bitu) nsamples, tmp);
+                for (unsigned i = 0; i < nsamples; i++)
+                {
+                    out_l[filled + i] += tmp[2 * i];
+                    out_r[filled + i] += tmp[2 * i + 1];
+                }
+            }
+            else
+            {
+                Chip__GenerateBlock2(&opl_chip, (Bitu) nsamples, tmp);
+                for (unsigned i = 0; i < nsamples; i++)
+                {
+                    out_l[filled + i] += tmp[i];
+                    out_r[filled + i] += tmp[i];
+                }
             }
         }
         filled += (int) nsamples;
@@ -90,7 +104,9 @@ static int OPL_IC_Init(unsigned int port_base)
     pause_offset = 0;
     callback_queue = OPL_Queue_Create();
     current_time = 0;
-    OPL3_Reset(&opl_chip, MIXING_FREQ);
+    DBOPL_InitTables();
+    Chip__Chip(&opl_chip);
+    Chip__Setup(&opl_chip, MIXING_FREQ);
     opl_opl3mode = 0;
     running = 1;
     return 1;
@@ -140,7 +156,7 @@ static void WriteRegister(unsigned int reg_num, unsigned int value)
             opl_opl3mode = value & 0x01;
             /* fall through */
         default:
-            OPL3_WriteRegBuffered(&opl_chip, reg_num, value);
+            Chip__WriteReg(&opl_chip, reg_num, (Bit8u) value);
             break;
     }
 }

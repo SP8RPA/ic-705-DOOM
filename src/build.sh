@@ -35,7 +35,7 @@ else
   cp "$DG"/*.h "$E/"; rm -f "$E/doomgeneric.h"
   for f in $SRCS; do clang $CF -c "$E/$f" -o "$O/dg_${f%.c}.o"; done
   clang $CF -c "$E/mus2mid.c" -o "$O/mu_mus2mid.o"
-  for f in opl.c opl3.c opl_queue.c opl_ic705.c midifile.c i_oplmusic.c memfile.c; do
+  for f in opl.c dbopl.c opl_queue.c opl_ic705.c midifile.c i_oplmusic.c memfile.c; do
     clang $CF -include "$P/music/compat.h" -I"$P/music" -c "$P/music/$f" -o "$O/mu_${f%.c}.o"; done
   COMMON="libc.c sd.c fat.c console.c dg_core.c doomgeneric_ic705.c sound_ic705.c"
   if [ "$mode" = arm ]; then PL="plat_ic705.c arm_rt.c input_ic705.c"; else PL="plat_host.c"; fi

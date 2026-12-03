@@ -55,7 +55,7 @@ void DG_DrawFrame(void)
     if (autopilot && plat_ms() - t_start > IC_RUN_MINUTES * 60000u) {
         char b[96];
         uint32_t s = (plat_ms() - t_start) / 1000;
-        snprintf(b, sizeof b, "koniec pokazu: %u klatek w %u s (%u kl/s)", (unsigned)frames, (unsigned)s,
+        snprintf(b, sizeof b, "demo end: %u frames in %u s (%u fps)", (unsigned)frames, (unsigned)s,
                  (unsigned)(s ? frames / s : 0));
         void ic_halt(const char *why) __attribute__((noreturn));
         ic_halt(b);
@@ -127,8 +127,8 @@ void ic_main(void)
     con_puts("Modified firmware by SP8RPA\n");
     con_color(0xFFFF);
     con_show();
-    if (sd_init() < 0) { printf("BLAD karty SD (kod %x)\n", (unsigned)sd_last_err); exit(1); }
-    if (fat_mount() < 0) { printf("BLAD FAT (kod %x)\n", (unsigned)sd_last_err); exit(2); }
+    if (sd_init() < 0) { printf("SD card ERROR (code %x)\n", (unsigned)sd_last_err); exit(1); }
+    if (fat_mount() < 0) { printf("FAT ERROR (code %x)\n", (unsigned)sd_last_err); exit(2); }
     /* najpierw klasyczny Doom (pelny, potem shareware), Freedoom na koncu */
     static const char *const names[] = { "DOOM/DOOM.WAD", "DOOM/DOOM1.WAD", "DOOM/DOOM2.WAD", "DOOM/FREEDOOM1.WAD", "DOOM/FREEDOOM2.WAD" };
     const char *iwad = NULL;
@@ -136,13 +136,13 @@ void ic_main(void)
         FILE *f = fopen(names[i], "rb");
         if (f) { iwad = names[i]; fclose(f); }
     }
-    if (!iwad) { printf("brak pliku gry w folderze DOOM\n"); exit(3); }
+    if (!iwad) { printf("no game file (WAD) in the DOOM folder\n"); exit(3); }
     size_t freeb = ic_heap_free();
     int mb = (int)((freeb - 768 * 1024) / (1024 * 1024));
     if (mb > 8) mb = 8;
     static char mbs[8];
     snprintf(mbs, sizeof mbs, "%d", mb);
-    printf("plik gry: %s, pamiec wolna %u KB -> strefa %d MB\n", iwad, (unsigned)(freeb / 1024), mb);
+    printf("game file: %s, free memory %u KB -> zone %d MB\n", iwad, (unsigned)(freeb / 1024), mb);
     ic_sound_start();
     static char *argv[] = { "doom", "-iwad", NULL, "-mb", NULL, "-warp", "1", "1", "-skill", "2", NULL };
     argv[2] = (char *)iwad;
@@ -158,12 +158,12 @@ void ic_main(void)
     autopilot = 0;                                      /* radio: sterowanie z panelu */
     ic_input_init();
     con_color(0x07FF);
-    printf("STEROWANIE:\n strojenie = obrot   PBT = naprzod/wstecz (menu: gora/dol)\n"
-           " MULTI = krok w bok   FUNCTION = strzal   M.SCOPE = otworz/uzyj\n"
-           " MENU/EXIT = menu gry   QUICK = wybierz/potwierdz\n"
-           " XFC/MPAD = naprzod/wstecz   SCAN = uzyj   RIT = strzal\n"
-           " AUTO TUNE/SPEECH = bron   VOX = mapa   CALL = bieg\n"
-           " wyjscie: MENU -> Quit Game -> QUICK (radio sie zrestartuje)\n");
+    printf("CONTROLS:\n MAIN DIAL = turn   PBT = forward/back (menu: up/down)\n"
+           " MULTI = strafe   FUNCTION = fire   M.SCOPE = open/use\n"
+           " MENU/EXIT = game menu   QUICK = select/confirm\n"
+           " XFC/MPAD = forward/back   SCAN = use   RIT = fire\n"
+           " AUTO TUNE/SPEECH = weapon   VOX = map   CALL = run\n"
+           " quit: MENU -> Quit Game -> QUICK (the radio restarts)\n");
     con_color(0xFFFF);
     plat_idle_ms(6000);
     doomgeneric_Create(5, argv);                        /* ekran tytulowy, gra z menu */
@@ -179,7 +179,7 @@ void ic_halt(const char *why)
     con_putc('\n');
     con_puts(why);
     con_color(0xFFFF);
-    con_puts("\n\nrestart radia za ok. 15 s...\n");
+    con_puts("\n\nradio restarts in about 15 s...\n");
     con_show();
     plat_idle_ms(15000);
     plat_reset();
@@ -188,10 +188,10 @@ void ic_halt(const char *why)
 /* wolane z crt0.S przy bledzie procesora (tryb ABT/UND, przerwania wylaczone) */
 void ic_fault(uint32_t kind, uint32_t lr, uint32_t dfar, uint32_t dfsr)
 {
-    static const char *const names[8] = { "reset", "nieznany rozkaz", "SVC", "blad pobrania rozkazu",
-                                           "blad dostepu do danych", "?", "przerwanie IRQ", "przerwanie FIQ" };
+    static const char *const names[8] = { "reset", "undefined instruction", "SVC", "prefetch abort",
+                                           "data abort", "?", "IRQ", "FIQ" };
     char b[160];
-    snprintf(b, sizeof b, "BLAD PROCESORA: %s\nLR %08X  DFAR %08X  DFSR %08X", names[kind & 7],
+    snprintf(b, sizeof b, "CPU FAULT: %s\nLR %08X  DFAR %08X  DFSR %08X", names[kind & 7],
              (unsigned)lr, (unsigned)dfar, (unsigned)dfsr);
     ic_halt(b);
 }
