@@ -125,7 +125,9 @@ void ic_sound_pump(void)
 {
     if (!out_ok) return;
     int f;
-    while ((f = plat_audio_free()) >= 0) { ic_sound_mix(abuf[f], FR); plat_audio_filled(f, abuf[f], FR); }
+    void ic_input_sample(void);
+    ic_input_sample();
+    while ((f = plat_audio_free()) >= 0) { ic_sound_mix(abuf[f], FR); plat_audio_filled(f, abuf[f], FR); ic_input_sample(); }
 }
 
 void ic_sound_start(void)

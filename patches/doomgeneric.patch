@@ -87,3 +87,81 @@ index 2d4b65b..43a11ad 100644
      }
      return i;
  }
+diff --git a/doomgeneric/r_plane.c b/doomgeneric/r_plane.c
+index ea1611c..1f06554 100644
+--- a/doomgeneric/r_plane.c
++++ b/doomgeneric/r_plane.c
+@@ -30,6 +30,13 @@
+ #include "doomstat.h"
+ 
+ #include "r_local.h"
++#ifdef IC705
++void ic_input_sample(void);   /* IC-705: probkowanie pokretel PBT/MULTI w trakcie rysowania */
++#define IC_SAMPLE() ic_input_sample()
++#else
++#define IC_SAMPLE() ((void)0)
++#endif
++
+ #include "r_sky.h"
+ 
+ 
+@@ -435,6 +442,7 @@ void R_DrawPlanes (void)
+ 
+ 	for (x=pl->minx ; x<= stop ; x++)
+ 	{
++	    if (!(x & 7)) IC_SAMPLE();
+ 	    R_MakeSpans(x,pl->top[x-1],
+ 			pl->bottom[x-1],
+ 			pl->top[x],
+diff --git a/doomgeneric/r_segs.c b/doomgeneric/r_segs.c
+index 9b4e413..f2c9abd 100644
+--- a/doomgeneric/r_segs.c
++++ b/doomgeneric/r_segs.c
+@@ -30,6 +30,13 @@
+ #include "doomstat.h"
+ 
+ #include "r_local.h"
++#ifdef IC705
++void ic_input_sample(void);   /* IC-705: probkowanie pokretel PBT/MULTI w trakcie rysowania */
++#define IC_SAMPLE() ic_input_sample()
++#else
++#define IC_SAMPLE() ((void)0)
++#endif
++
+ #include "r_sky.h"
+ 
+ 
+@@ -209,6 +216,7 @@ void R_RenderSegLoop (void)
+ 
+     for ( ; rw_x < rw_stopx ; rw_x++)
+     {
++	IC_SAMPLE();
+ 	// mark floor / ceiling areas
+ 	yl = (topfrac+HEIGHTUNIT-1)>>HEIGHTBITS;
+ 
+diff --git a/doomgeneric/r_things.c b/doomgeneric/r_things.c
+index 74e7369..74d4f7f 100644
+--- a/doomgeneric/r_things.c
++++ b/doomgeneric/r_things.c
+@@ -32,6 +32,13 @@
+ #include "w_wad.h"
+ 
+ #include "r_local.h"
++#ifdef IC705
++void ic_input_sample(void);   /* IC-705: probkowanie pokretel PBT/MULTI w trakcie rysowania */
++#define IC_SAMPLE() ic_input_sample()
++#else
++#define IC_SAMPLE() ((void)0)
++#endif
++
+ 
+ #include "doomstat.h"
+ 
+@@ -963,6 +970,7 @@ void R_DrawMasked (void)
+ 	     spr=spr->next)
+ 	{
+ 	    
++	    IC_SAMPLE();
+ 	    R_DrawSprite (spr);
+ 	}
+     }

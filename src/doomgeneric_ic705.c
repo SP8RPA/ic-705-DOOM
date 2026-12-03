@@ -41,7 +41,9 @@ void DG_DrawFrame(void)
         extern int con_visible; con_visible = 0;     /* komunikaty Dooma nie zamazuja gry */
     }
     (void)pal565;
+    void ic_input_sample(void);
     for (int y = 0; y < oh; y++) {
+        if (!(y & 7)) ic_input_sample();                 /* pokretla probkowane tez przy kopiowaniu */
         const uint32_t *src = DG_ScreenBuffer + ys[y] * DOOMGENERIC_RESX;
         volatile uint16_t *d0 = plat_fb[0] + y * LCD_W + ox, *d1 = plat_fb[1] + y * LCD_W + ox;
         for (int x = 0; x < ow; x++) {

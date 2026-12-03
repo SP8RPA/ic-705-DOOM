@@ -129,3 +129,6 @@ void plat_audio_filled(int idx, uint32_t *buf, int frames)
     for (int i = 0; i < frames * 2 && i < 4096; i++) out[i] = (int16_t)(buf[i] >> 16);
     sys(1, a_fd, (long)out, frames * 4);
 }
+
+/* na komputerze nie ma pokretel */
+void ic_input_sample(void) { }

@@ -88,6 +88,41 @@ void ic_input_init(void)
 }
 
 static const int8_t qd[16] = { 0, 1, -1, 0, -1, 0, 0, 1, 1, 0, 0, -1, 0, -1, 1, 0 };
+static int dir_multi = 1, dir_pbt = 1;   /* ostatni kierunek: przy przeskoku o 2 stany liczymy 2 kroki */
+
+static int quad_step(unsigned *q, unsigned n, int *dir)
+{
+    unsigned o = *q;
+    if (o == n) return 0;
+    *q = n;
+    int d = qd[o << 2 | n];
+    if (d) { *dir = d; return d; }
+    return 2 * *dir;                     /* 00<->11 albo 01<->10: zgubiony stan, ten sam kierunek */
+}
+
+/* Probkowanie pokretel PBT i MULTI (wejscia P8, bez przerwan).  Wolane bardzo czesto:
+ * z petli rysowania silnika (r_segs/r_plane/r_things), z kopiowania ekranu i z miksera
+ * dzwieku -- wczesniej tylko raz na klatke, przez co szybkie krecenie gubilo kroki
+ * (zgloszenie wlasciciela 03.12: "pbt gubi kroki"). */
+void ic_input_sample(void)
+{
+    uint16_t p8 = R16(0xFCFE3220u);
+    /* zamiana wg wlasciciela: PBT -> ruch (acc_multi), MULTI -> krok w bok (acc_pbt) */
+    acc_pbt += quad_step(&q_multi, (p8 >> 10) & 3, &dir_multi);
+    acc_multi += quad_step(&q_pbt, p8 & 3, &dir_pbt);
+}
+
+static void hold_steps(int *acc, int vplus, int vminus, uint32_t ms_per_step, uint32_t max_ms, uint32_t now)
+{
+    int a = *acc;
+    if (!a) return;
+    *acc = 0;
+    int v = a > 0 ? vplus : vminus, o = a > 0 ? vminus : vplus;
+    uint32_t base = until[v] > now ? until[v] : now;
+    uint32_t t = base + ms_per_step * (uint32_t)(a > 0 ? a : -a);
+    if (t > now + max_ms) t = now + max_ms;
+    until[v] = t; until[o] = 0;
+}
 
 static void poll(void)
 {
@@ -96,11 +131,7 @@ static void poll(void)
     if (n >= 5 && fr[0] == 0xFC && fr[1] == 0x33 && fr[4] == 0xFE) panel = (uint16_t)(fr[2] << 8 | fr[3]);
     uint16_t m1 = R16(0xFCFF0386u);
     acc_turn += (int16_t)(m1 - m1_last); m1_last = m1;
-    uint16_t p8 = R16(0xFCFE3220u);
-    unsigned nm = (p8 >> 10) & 3, np = p8 & 3;
-    /* zamiana wg wlasciciela: PBT -> ruch (acc_multi), MULTI -> krok w bok (acc_pbt) */
-    acc_pbt += qd[q_multi << 2 | nm]; q_multi = nm;
-    acc_multi += qd[q_pbt << 2 | np]; q_pbt = np;
+    ic_input_sample();
 
     uint32_t now = plat_ms();
     /* pokretla -> czas trzymania klawisza (kierunki: do sprawdzenia, latwo odwrocic) */
@@ -108,10 +139,10 @@ static void poll(void)
     if (acc_turn <= -4) { until[V_LEFT] = now + 40u * (uint32_t)(-acc_turn / 4); until[V_RIGHT] = 0; acc_turn = -(-acc_turn % 4); }
     if (until[V_RIGHT] > now + 400) until[V_RIGHT] = now + 400;
     if (until[V_LEFT] > now + 400) until[V_LEFT] = now + 400;
-    if (acc_multi >= 2)  { until[V_FWD] = now + 250; until[V_BACK] = 0; acc_multi = 0; }
-    if (acc_multi <= -2) { until[V_BACK] = now + 250; until[V_FWD] = 0; acc_multi = 0; }
-    if (acc_pbt >= 2)  { until[V_SRIGHT] = now + 200; until[V_SLEFT] = 0; acc_pbt = 0; }
-    if (acc_pbt <= -2) { until[V_SLEFT] = now + 200; until[V_SRIGHT] = 0; acc_pbt = 0; }
+    /* kazdy krok pokretla przedluza ruch (zamiast 250 ms co 2 kroki): ciagle krecenie =
+     * ciagly marsz, zmiana kierunku od razu przerywa ruch w druga strone */
+    hold_steps(&acc_multi, V_FWD, V_BACK, 70, 400, now);
+    hold_steps(&acc_pbt, V_SRIGHT, V_SLEFT, 60, 350, now);
 
     memset(held, 0, sizeof held);
     for (unsigned i = 0; i < sizeof keymap / sizeof keymap[0]; i++) if (panel & keymap[i].bit) held[keymap[i].v] = 1;
