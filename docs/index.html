@@ -22,6 +22,8 @@
   h2 { font-size:20px; margin:34px 0 10px; }
   .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
   .warn { border-left:4px solid var(--warn); }
+  .big { border:2px solid var(--acc); border-left-width:6px; font-size:18px; }
+  .big ul { margin:6px 0 4px; }
   ol, ul { padding-left: 22px; margin: 8px 0; }
   li { margin: 4px 0; }
   a { color:#f08a6e; }
@@ -53,18 +55,28 @@
 </header>
 
 <h1>IC-705 <span>DOOM</span></h1>
-<p class="sub" data-l="pl">Doom na radiu krótkofalarskim Icom IC-705. Nie ma to żadnego sensu i właśnie dlatego jest. 😎📻</p>
-<p class="sub" data-l="en">Doom on an Icom IC-705 amateur radio transceiver. It makes no sense at all, which is exactly the point. 😎📻</p>
+<p class="sub" data-l="pl">Doom na radiu Icom IC-705. 😎📻</p>
+<p class="sub" data-l="en">Doom on an Icom IC-705. 😎📻</p>
 
-<div class="panel warn">
-  <p data-l="pl"><b>Nieoficjalne, eksperymentalne firmware.</b> Wgrywasz je na własną odpowiedzialność: aktualizacja może skasować ustawienia albo, w najgorszym razie, radio może nie wystartować. Brak gwarancji i serwisu. Zrób kopię ustawień, sprawdź model i wersję, zapewnij stabilne zasilanie. Powrót do fabrycznego: wgraj oryginalny plik Icom tą samą drogą.</p>
-  <p data-l="en"><b>Unofficial, experimental firmware.</b> You flash it at your own risk: the update may erase your settings or, in the worst case, the radio may fail to start. No warranty, no repair service. Back up your settings, check the model and version, keep the power stable. To go back to stock, flash the original Icom file the same way.</p>
+<div class="panel warn big">
+  <p data-l="pl"><b>⚠ UWAGA</b></p>
+  <ul data-l="pl">
+    <li>To <b>nieoficjalne</b> oprogramowanie. Sprawdzone <b>tylko na wersji E</b> radia (Europa, firmware 1.40).</li>
+    <li>Wgranie go <b>może uszkodzić radio</b>.</li>
+    <li>Robisz to na własną odpowiedzialność. <b>Autor nie ponosi odpowiedzialności za żadne uszkodzenia.</b></li>
+  </ul>
+  <p data-l="en"><b>⚠ WARNING</b></p>
+  <ul data-l="en">
+    <li>This is <b>unofficial</b> software. Tested <b>only on the E version</b> of the radio (Europe, firmware 1.40).</li>
+    <li>Flashing it <b>may damage your radio</b>.</li>
+    <li>You do it at your own risk. <b>The author accepts no responsibility for any damage.</b></li>
+  </ul>
 </div>
 
 <h2 data-l="pl">1. Pobierz oryginalne firmware Icom</h2>
 <h2 data-l="en">1. Get the original Icom firmware</h2>
-<p data-l="pl">Potrzebny jest oficjalny plik <b>IC-705 wersja 1.40, Europa/USA</b> (<code>705E140.zip</code> lub <code>705E140.dat</code>) z <a href="https://icomamerica.com/support/firmware_driver/4478/" target="_blank" rel="noopener">witryny Icom</a> (także <a href="https://www.icomjapan.com/support/" target="_blank" rel="noopener">icomjapan.com/support</a>). Nie rozpowszechniamy firmware Icom — strona przerabia tylko Twój własny plik.</p>
-<p data-l="en">You need the official <b>IC-705 version 1.40, Europe/USA</b> file (<code>705E140.zip</code> or <code>705E140.dat</code>) from the <a href="https://icomamerica.com/support/firmware_driver/4478/" target="_blank" rel="noopener">Icom website</a> (also <a href="https://www.icomjapan.com/support/" target="_blank" rel="noopener">icomjapan.com/support</a>). We do not distribute Icom firmware — this page only modifies your own copy.</p>
+<p data-l="pl">Pobierz z <a href="https://icomamerica.com/support/firmware_driver/4478/" target="_blank" rel="noopener">witryny Icom</a> plik <code>705E140.zip</code> (IC-705, wersja 1.40).</p>
+<p data-l="en">Download <code>705E140.zip</code> (IC-705, version 1.40) from the <a href="https://icomamerica.com/support/firmware_driver/4478/" target="_blank" rel="noopener">Icom website</a>.</p>
 
 <h2 data-l="pl">2. Przerób plik</h2>
 <h2 data-l="en">2. Convert it</h2>
@@ -77,8 +89,8 @@
   </label>
   <div class="row">
     <button class="btn" id="go" disabled><span data-l="pl">Przerób i pobierz</span><span data-l="en">Convert and download</span></button>
-    <span style="color:var(--dim);font-size:14px" data-l="pl">Wszystko dzieje się w Twojej przeglądarce — plik nigdzie nie jest wysyłany.</span>
-    <span style="color:var(--dim);font-size:14px" data-l="en">Everything happens in your browser — the file is not uploaded anywhere.</span>
+    <span style="color:var(--dim);font-size:14px" data-l="pl">Plik nie jest nigdzie wysyłany.</span>
+    <span style="color:var(--dim);font-size:14px" data-l="en">The file is not uploaded anywhere.</span>
   </div>
   <div id="log"></div>
 </div>
@@ -89,23 +101,23 @@
   <a class="btn alt" href="DOOM.BIN" download>DOOM.BIN</a>
   <a class="btn alt" href="https://freedoom.github.io/download.html" target="_blank" rel="noopener">Freedoom</a>
 </div>
-<p data-l="pl">Gra to <b>Freedoom: Phase 1</b> — darmowa wersja Dooma. Z paczki Freedoom weź plik <code>freedoom1.wad</code>. Na karcie:</p>
-<p data-l="en">The game is <b>Freedoom: Phase 1</b> — a free version of Doom. From the Freedoom package take <code>freedoom1.wad</code>. On the card:</p>
+<p data-l="pl">Z paczki Freedoom weź plik <code>freedoom1.wad</code>. Na karcie:</p>
+<p data-l="en">From the Freedoom package take <code>freedoom1.wad</code>. On the card:</p>
 <div class="panel tree">IC-705/705EDOOM.dat<br>DOOM/DOOM.BIN<br>DOOM/FREEDOOM1.WAD</div>
 
 <h2 data-l="pl">4. Wgraj firmware</h2>
 <h2 data-l="en">4. Flash the firmware</h2>
-<p data-l="pl"><b>MENU → SET → SD Card → Firmware Update</b>, wybierz <code>705EDOOM.dat</code> i postępuj według komunikatów radia. Po starcie na ekranie pojawi się napis <i>Modified firmware by SP8RPA</i>.</p>
-<p data-l="en"><b>MENU → SET → SD Card → Firmware Update</b>, choose <code>705EDOOM.dat</code> and follow the radio's prompts. After start-up the screen shows <i>Modified firmware by SP8RPA</i>.</p>
+<p data-l="pl"><b>MENU → SET → SD Card → Firmware Update</b>, wybierz <code>705EDOOM.dat</code>. Zrób wcześniej kopię ustawień radia.</p>
+<p data-l="en"><b>MENU → SET → SD Card → Firmware Update</b>, choose <code>705EDOOM.dat</code>. Back up your radio settings first.</p>
 
 <h2 data-l="pl">5. Graj</h2>
 <h2 data-l="en">5. Play</h2>
 <div class="panel warn">
-  <p data-l="pl">Gra zatrzymuje główny procesor radia, ale <b>odbiornik pracuje dalej</b> i słychać go razem z grą. Przed grą ustaw: tryb <b>FM</b>, <b>SQL</b> do oporu w prawo, <b>wolną częstotliwość</b>. <b>Nie naciskaj PTT</b> podczas gry.</p>
-  <p data-l="en">The game stops the radio's main processor, but the <b>receiver keeps running</b> and is heard together with the game. Before playing set: <b>FM</b> mode, <b>SQL</b> fully clockwise, a <b>free frequency</b>. <b>Do not press PTT</b> while playing.</p>
+  <p data-l="pl">Przed grą ustaw: tryb <b>FM</b>, <b>SQL</b> do oporu w prawo, <b>wolną częstotliwość</b>. <b>Nie naciskaj PTT</b> podczas gry.</p>
+  <p data-l="en">Before playing set: <b>FM</b> mode, <b>SQL</b> fully clockwise, a <b>free frequency</b>. <b>Do not press PTT</b> while playing.</p>
 </div>
-<p data-l="pl"><b>FUNCTION</b> → druga strona → kafelek <b>DOOM / PLAY</b>. Wyjście: MENU → Quit Game → QUICK (radio się zrestartuje).</p>
-<p data-l="en"><b>FUNCTION</b> → second page → the <b>DOOM / PLAY</b> tile. To quit: MENU → Quit Game → QUICK (the radio restarts).</p>
+<p data-l="pl">Start: <b>FUNCTION</b> → druga strona → <b>DOOM</b>. Wyjście: MENU → Quit Game → QUICK.</p>
+<p data-l="en">Start: <b>FUNCTION</b> → second page → <b>DOOM</b>. Quit: MENU → Quit Game → QUICK.</p>
 <table>
   <tr><td>MAIN DIAL</td><td data-l="pl">obrót</td><td data-l="en">turn</td></tr>
   <tr><td>PBT</td><td data-l="pl">naprzód / wstecz (w menu: góra / dół)</td><td data-l="en">forward / back (menu: up / down)</td></tr>
@@ -122,8 +134,8 @@
 
 <h2 data-l="pl">Licencja i autorzy</h2>
 <h2 data-l="en">Licence and credits</h2>
-<p data-l="pl">Kod: <a href="https://github.com/SP8RPA/ic-705-DOOM">github.com/SP8RPA/ic-705-DOOM</a>, licencja GPL-3.0-or-later z dodatkowym warunkiem: każda kopia i przeróbka musi zachować napis <b>„Modified firmware by SP8RPA”</b> (w plikach, w opisie i na ekranie startowym radia). Silnik: Doom (id Software, GPL) przez doomgeneric i Chocolate Doom; muzyka: DOSBox DBOPL; gra: Freedoom (BSD). Format pliku firmware według otwartych narzędzi <a href="https://github.com/sq6emm/ic705-ic9700-ic905-bring-your-own-firmware">SQ6EMM</a> (MIT). Pomysł strony za <a href="https://bi1bif.github.io/IC-705-Firmware/">BI1BIF</a>. Doom® jest znakiem towarowym id Software; projekt nie jest powiązany z id Software ani z Icom.</p>
-<p data-l="en">Code: <a href="https://github.com/SP8RPA/ic-705-DOOM">github.com/SP8RPA/ic-705-DOOM</a>, licence GPL-3.0-or-later with an additional term: every copy and modified version must keep the attribution <b>"Modified firmware by SP8RPA"</b> (in the files, the documentation and on the radio's start-up screen). Engine: Doom (id Software, GPL) via doomgeneric and Chocolate Doom; music: DOSBox DBOPL; game: Freedoom (BSD). Firmware file format after the open <a href="https://github.com/sq6emm/ic705-ic9700-ic905-bring-your-own-firmware">SQ6EMM</a> tools (MIT). Page idea after <a href="https://bi1bif.github.io/IC-705-Firmware/">BI1BIF</a>. Doom® is a trademark of id Software; this project is not affiliated with id Software or Icom.</p>
+<p data-l="pl">Kod: <a href="https://github.com/SP8RPA/ic-705-DOOM">github.com/SP8RPA/ic-705-DOOM</a> (GPL-3.0). Każda kopia i przeróbka musi zachować napis <b>„Modified firmware by SP8RPA”</b>. Korzysta z: Doom (id Software), doomgeneric, Chocolate Doom, DOSBox, Freedoom, narzędzi <a href="https://github.com/sq6emm/ic705-ic9700-ic905-bring-your-own-firmware">SQ6EMM</a>. Pomysł strony: <a href="https://bi1bif.github.io/IC-705-Firmware/">BI1BIF</a>. Projekt nie jest związany z Icom ani id Software.</p>
+<p data-l="en">Code: <a href="https://github.com/SP8RPA/ic-705-DOOM">github.com/SP8RPA/ic-705-DOOM</a> (GPL-3.0). Every copy and modified version must keep <b>"Modified firmware by SP8RPA"</b>. Uses: Doom (id Software), doomgeneric, Chocolate Doom, DOSBox, Freedoom, <a href="https://github.com/sq6emm/ic705-ic9700-ic905-bring-your-own-firmware">SQ6EMM</a> tools. Page idea: <a href="https://bi1bif.github.io/IC-705-Firmware/">BI1BIF</a>. Not affiliated with Icom or id Software.</p>
 
 <footer>Modified firmware by SP8RPA · 73</footer>
 </main>

@@ -5,6 +5,15 @@
 Doom (Freedoom) na radiu Icom IC-705. 😎📻
 *Doom (Freedoom) on an Icom IC-705 transceiver.*
 
+> ## ⚠ UWAGA / WARNING
+> - Nieoficjalne oprogramowanie, sprawdzone **tylko na wersji E** radia (firmware 1.40).
+> - Wgranie go **może uszkodzić radio**.
+> - **Autor nie ponosi odpowiedzialności za żadne uszkodzenia.** Robisz to na własną odpowiedzialność.
+>
+> - *Unofficial software, tested **only on the E version** of the radio (firmware 1.40).*
+> - *Flashing it **may damage your radio**.*
+> - ***The author accepts no responsibility for any damage.** You do it at your own risk.*
+
 ## ▶ Strona / Web page: **https://sp8rpa.github.io/ic-705-DOOM/**
 
 Na stronie wybierasz oryginalny plik firmware Icom **705E140** (IC-705 1.40, Europa/USA), a ona
@@ -14,7 +23,6 @@ w Twojej przeglądarce dopisuje do niego kafelek DOOM i zwraca gotowy plik do wg
 and gives you a file to flash. The page also has `DOOM.BIN`, the SD card layout, the controls and
 the warnings.*
 
-Nieoficjalne firmware — na własną odpowiedzialność. *Unofficial firmware — at your own risk.*
 
 ## Przed grą / Before playing
 
