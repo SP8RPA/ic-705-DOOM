@@ -25,7 +25,7 @@ worked on). Leaving the game restarts the radio into normal operation.*
 | Klawisze i pokrętła | działa na radiu |
 | Efekty dźwiękowe i muzyka | działa na radiu |
 | Duże mapy Freedoom (podniesione limity silnika) | działa na radiu (wersja 0.6) |
-| Wyciszenie odbiornika na czas gry | jeszcze nie |
+| Wyciszenie odbiornika na czas gry | nie będzie w programie — patrz „Przed grą” niżej |
 | Dotyk | jeszcze nie |
 | Publiczne narzędzie do nałożenia zmian na własny plik firmware | w przygotowaniu |
 
@@ -33,6 +33,21 @@ To projekt hobbystyczny i eksperymentalny. Na razie **nie ma tu instrukcji wgryw
 firmware to ryzyko dla radia i robisz to wyłącznie na własną odpowiedzialność.
 *Hobby, experimental project. There are no flashing instructions yet; modified firmware is at your
 own risk.*
+
+## Przed grą / Before playing
+
+Gra zatrzymuje tylko główny procesor radia; **odbiornik pracuje dalej** i to, co odbiera, słychać
+w głośniku razem z grą. Żeby było cicho, przed uruchomieniem gry ustaw:
+
+1. tryb **FM**,
+2. **SQL** (blokada szumów) skręcony do oporu w prawo,
+3. **wolną częstotliwość** (bez żadnej stacji).
+
+*The game stops only the radio's main processor; the **receiver keeps running** and its audio is
+heard together with the game. For silence, before starting the game set: **FM** mode, **SQL** fully
+clockwise, and a **free frequency** with no station on it.*
+
+Nie naciskaj PTT podczas gry. / *Do not press PTT while playing.*
 
 ## Co jest w repo / Contents
 
