@@ -2,7 +2,7 @@
 <!-- IC-705 DOOM -- Modified firmware by SP8RPA. Copyright (C) 2026 SP8RPA.
      SPDX-License-Identifier: GPL-3.0-or-later with an additional term under section 7(b),
      see LICENSE and ADDITIONAL_TERMS.md. -->
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -42,16 +42,16 @@
   td:first-child { white-space:nowrap; color:var(--text); font-weight:600; width:40%; }
   .tree { font:14px/1.6 ui-monospace, Menlo, Consolas, monospace; }
   footer { margin-top:40px; color:var(--dim); font-size:13px; }
-  [data-l="en"] { display:none; }
-  body.en [data-l="pl"] { display:none; }
-  body.en [data-l="en"] { display:revert; }
+  [data-l="pl"] { display:none; }
+  body.pl [data-l="en"] { display:none; }
+  body.pl [data-l="pl"] { display:revert; }
 </style>
 </head>
 <body>
 <main>
 <header>
   <div class="brand">SP8RPA / IC-705</div>
-  <div class="langs"><button id="b-pl" class="on">Polski</button> <button id="b-en">English</button></div>
+  <div class="langs"><button id="b-en" class="on">English</button> <button id="b-pl">Polski</button></div>
 </header>
 
 <h1>IC-705 <span>DOOM</span></h1>
@@ -144,12 +144,12 @@
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
-  const setLang = (l) => { document.body.classList.toggle('en', l === 'en'); document.documentElement.lang = l;
+  const setLang = (l) => { document.body.classList.toggle('pl', l === 'pl'); document.documentElement.lang = l;
     $('b-pl').classList.toggle('on', l === 'pl'); $('b-en').classList.toggle('on', l === 'en');
     try { localStorage.setItem('lang', l); } catch (e) {} };
   $('b-pl').onclick = () => setLang('pl'); $('b-en').onclick = () => setLang('en');
   let saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
-  setLang(saved || ((navigator.language || 'pl').startsWith('pl') ? 'pl' : 'en'));
+  setLang(saved === 'pl' ? 'pl' : 'en');            /* domyslnie angielski, polski na zyczenie */
 
   let file = null, patch = null;
   fetch('patch-e140.json').then((r) => r.json()).then((p) => { patch = p; if (file) $('go').disabled = false; })
