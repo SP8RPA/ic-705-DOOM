@@ -6,7 +6,7 @@
 #   ./build.sh arm              -> DOOM.BIN dla radia (do folderu DOOM na karcie SD)
 #   ./build.sh host [title]     -> wersja na komputer (x86-64 Linux) z emulowana karta
 #   ./build.sh host32           -> to samo w 32 bitach: zuzycie pamieci jak na radiu
-#   ./build.sh test PLIK.c      -> program testowy jako DOOM.BIN (np. inputtest4.c, audiotest.c)
+#   ./build.sh test PLIK.c      -> wlasny program testowy jako DOOM.BIN
 # Wymaga zrodel silnika z doomgeneric z nasza latka -- pobiera je ../scripts/get_doomgeneric.sh:
 #   ../scripts/get_doomgeneric.sh && ./build.sh arm
 # Muzyka: kopie plikow chocolate-doom (commit a2dfd51f, GPL-2.0+) w music/, zmiany opisane tam.

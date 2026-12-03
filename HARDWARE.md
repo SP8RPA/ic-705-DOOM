@@ -61,7 +61,7 @@ Kod: `src/sd.c`, `src/fat.c` (tylko odczyt). Test: `sdtest.c` (obraz d04).
 | Dotyk: przy teście 4 nie przyszła żadna ramka — panel najpewniej wysyła współrzędne dopiero na zapytanie | OWNER_REPORTED 17168 (negatywnie); do zbadania |
 | I²C RIIC0..3: mój odczyt dał błąd −6 na wszystkich szynach (brak RDRF/NACKF po adresie) | OWNER_REPORTED 17164; do poprawienia (skopiować kolejność z fabrycznego sterownika) |
 
-Kod: `src/input_ic705.c`. Testy: `inputtest.c` … `inputtest4.c` (jako DOOM.BIN).
+Kod: `src/input_ic705.c`.
 
 ## 5. Dźwięk do głośnika
 
@@ -75,7 +75,7 @@ Kod: `src/input_ic705.c`. Testy: `inputtest.c` … `inputtest4.c` (jako DOOM.BIN
 | Dźwięk z procesora **słychać w głośniku przy zatrzymanym radiu**, bez PTT | OWNER_REPORTED 17183 (tony 434 / 1730 Hz, syrena) |
 
 Kod: `plat_ic705.c` (plat_audio_*), `sound_ic705.c` (efekty, 8 kanałów), `music/` (muzyka:
-emulacja OPL3 z chocolate-doom + GENMIDI). Test: `audiotest.c`.
+emulacja OPL z chocolate-doom/DOSBox + GENMIDI).
 
 ## 6. Pozostałe
 
@@ -89,18 +89,12 @@ emulacja OPL3 z chocolate-doom + GENMIDI). Test: `audiotest.c`.
 
 ## Pliki
 
-- `radio-tests/doom_tile.S` — kafelek na 2. stronie FUNCTION (element 793) wołający `doom_takeover()`.
-- `radio-tests/doomtest.c` (d01/d03 paski), `vdc_win.S` + `vdcdiag.c` (d02 VDC INFO), `sdtest.c` (d04).
-- `src/` — program startowy (`loader.c`, d05) i cały port Dooma; `src/build.sh` (arm / host / test).
-- `patches/doomgeneric.patch` — zmiany w doomgeneric (commit e257a095).
-- `src/music/` — kopie plików chocolate-doom (commit a2dfd51f, GPL-2.0+): `opl.c` bez SDL,
-  `i_oplmusic.c` bez `const`, MIDI w pamięci (`memfile.c`, `compat.h`), nowy `opl_ic705.c`.
-- `tools/verify_doom_tile.py` — piny dla konfiguracji `doom01`/`doom04`/`doom05`.
+- `firmware/doom_tile.S` — kafelek na 2. stronie FUNCTION (element 793) wołający `doom_takeover()`.
+- `firmware/boot_banner.S` — napis „Modified firmware by SP8RPA” na ekranie startowym.
+- `src/loader.c` — program startowy w firmware: czyta `DOOM/DOOM.BIN` z karty i go uruchamia.
+- `src/` — cały port Dooma; `patches/doomgeneric.patch` — zmiany w silniku.
 
-Konfiguracje buildera (narzędzie składające obraz firmware jest w prywatnym repo badawczym, bo pracuje na pliku firmware Icom): `doom01` (obecnie = ic705d03, paski w obu buforach), `doom02` (VDC INFO),
-`doom04` (test karty), `doom05` (program startowy Dooma). Wgrane obrazy: d01 a68046a0…, d02 f9e2c7bf…
-(odtwarzalny bajt w bajt), d03 e176d6e9…, d04 6a55bee9…, d05 07ba318a…. Obecne źródła dają inne sumy
-dla d03/d04/d05 (wspólny `doom_tile.S` ma teraz napis PLAY, `plat_ic705.c`/`console.c` mają dodany
-kod dźwięku) — zachowanie programu startowego bez zmian.
+Pierwsze testy sprzętu (paski na ekranie, okno VDC INFO, test karty, testy klawiszy i dźwięku)
+są w prywatnym repo badawczym.
 
 **Nigdy w repo:** firmware Icom, pliki `.dat`, plik gry (WAD) — tylko kod i ustalenia.

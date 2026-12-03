@@ -8,3 +8,4 @@ third_party/
 *.dat
 *.img
 host_out/
+!docs/DOOM.BIN

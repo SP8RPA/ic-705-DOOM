@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<!-- IC-705 DOOM -- Modified firmware by SP8RPA. Copyright (C) 2026 SP8RPA.
+     SPDX-License-Identifier: GPL-3.0-or-later with an additional term under section 7(b),
+     see LICENSE and ADDITIONAL_TERMS.md. -->
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IC-705 DOOM — Modified firmware by SP8RPA</title>
+<style>
+  :root { --bg:#141414; --panel:#1f1f1f; --line:#333; --text:#e8e4dc; --dim:#a39e93; --acc:#d9402b; --ok:#6fbf73; --warn:#e0a030; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 820px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .brand { font-weight:700; letter-spacing:.04em; color:var(--dim); font-size:14px; }
+  .langs button { background:none; border:1px solid var(--line); color:var(--dim); padding:4px 10px; border-radius:6px; cursor:pointer; font:inherit; font-size:14px; }
+  .langs button.on { color:var(--text); border-color:var(--acc); }
+  h1 { font-size: 40px; line-height:1.1; margin: 26px 0 4px; letter-spacing:-.01em; }
+  h1 span { color: var(--acc); }
+  .sub { color:var(--dim); margin:0 0 22px; font-size:18px; }
+  h2 { font-size:20px; margin:34px 0 10px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px; }
+  .warn { border-left:4px solid var(--warn); }
+  ol, ul { padding-left: 22px; margin: 8px 0; }
+  li { margin: 4px 0; }
+  a { color:#f08a6e; }
+  code { background:#2a2a2a; padding:1px 6px; border-radius:4px; font-size:14px; }
+  .drop { display:block; border:2px dashed var(--line); border-radius:10px; padding:22px; text-align:center; cursor:pointer; color:var(--dim); }
+  .drop:hover, .drop.over { border-color:var(--acc); color:var(--text); }
+  .drop input { display:none; }
+  .btn { display:inline-block; background:var(--acc); color:#fff; border:0; border-radius:8px; padding:11px 18px; font:inherit; font-weight:600; cursor:pointer; text-decoration:none; }
+  .btn[disabled] { opacity:.4; cursor:default; }
+  .btn.alt { background:#333; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:14px; }
+  #log { margin-top:14px; font:13px/1.5 ui-monospace, Menlo, Consolas, monospace; color:var(--dim); white-space:pre-wrap; min-height:1.5em; }
+  #log .ok { color:var(--ok); } #log .err { color:#ff6b5b; }
+  table { border-collapse:collapse; width:100%; font-size:15px; }
+  td { border-top:1px solid var(--line); padding:6px 8px; vertical-align:top; }
+  td:first-child { white-space:nowrap; color:var(--text); font-weight:600; width:40%; }
+  .tree { font:14px/1.6 ui-monospace, Menlo, Consolas, monospace; }
+  footer { margin-top:40px; color:var(--dim); font-size:13px; }
+  [data-l="en"] { display:none; }
+  body.en [data-l="pl"] { display:none; }
+  body.en [data-l="en"] { display:revert; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">SP8RPA / IC-705</div>
+  <div class="langs"><button id="b-pl" class="on">Polski</button> <button id="b-en">English</button></div>
+</header>
+
+<h1>IC-705 <span>DOOM</span></h1>
+<p class="sub" data-l="pl">Doom na radiu krótkofalarskim Icom IC-705. Nie ma to żadnego sensu i właśnie dlatego jest. 😎📻</p>
+<p class="sub" data-l="en">Doom on an Icom IC-705 amateur radio transceiver. It makes no sense at all, which is exactly the point. 😎📻</p>
+
+<div class="panel warn">
+  <p data-l="pl"><b>Nieoficjalne, eksperymentalne firmware.</b> Wgrywasz je na własną odpowiedzialność: aktualizacja może skasować ustawienia albo, w najgorszym razie, radio może nie wystartować. Brak gwarancji i serwisu. Zrób kopię ustawień, sprawdź model i wersję, zapewnij stabilne zasilanie. Powrót do fabrycznego: wgraj oryginalny plik Icom tą samą drogą.</p>
+  <p data-l="en"><b>Unofficial, experimental firmware.</b> You flash it at your own risk: the update may erase your settings or, in the worst case, the radio may fail to start. No warranty, no repair service. Back up your settings, check the model and version, keep the power stable. To go back to stock, flash the original Icom file the same way.</p>
+</div>
+
+<h2 data-l="pl">1. Pobierz oryginalne firmware Icom</h2>
+<h2 data-l="en">1. Get the original Icom firmware</h2>
+<p data-l="pl">Potrzebny jest oficjalny plik <b>IC-705 wersja 1.40, Europa/USA</b> (<code>705E140.zip</code> lub <code>705E140.dat</code>) z <a href="https://icomamerica.com/support/firmware_driver/4478/" target="_blank" rel="noopener">witryny Icom</a> (także <a href="https://www.icomjapan.com/support/" target="_blank" rel="noopener">icomjapan.com/support</a>). Nie rozpowszechniamy firmware Icom — strona przerabia tylko Twój własny plik.</p>
+<p data-l="en">You need the official <b>IC-705 version 1.40, Europe/USA</b> file (<code>705E140.zip</code> or <code>705E140.dat</code>) from the <a href="https://icomamerica.com/support/firmware_driver/4478/" target="_blank" rel="noopener">Icom website</a> (also <a href="https://www.icomjapan.com/support/" target="_blank" rel="noopener">icomjapan.com/support</a>). We do not distribute Icom firmware — this page only modifies your own copy.</p>
+
+<h2 data-l="pl">2. Przerób plik</h2>
+<h2 data-l="en">2. Convert it</h2>
+<div class="panel">
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept=".zip,.dat">
+    <span data-l="pl">Kliknij albo upuść tu <code>705E140.zip</code> / <code>705E140.dat</code></span>
+    <span data-l="en">Click or drop <code>705E140.zip</code> / <code>705E140.dat</code> here</span>
+    <div id="fname" style="margin-top:6px"></div>
+  </label>
+  <div class="row">
+    <button class="btn" id="go" disabled><span data-l="pl">Przerób i pobierz</span><span data-l="en">Convert and download</span></button>
+    <span style="color:var(--dim);font-size:14px" data-l="pl">Wszystko dzieje się w Twojej przeglądarce — plik nigdzie nie jest wysyłany.</span>
+    <span style="color:var(--dim);font-size:14px" data-l="en">Everything happens in your browser — the file is not uploaded anywhere.</span>
+  </div>
+  <div id="log"></div>
+</div>
+
+<h2 data-l="pl">3. Przygotuj kartę microSD</h2>
+<h2 data-l="en">3. Prepare the microSD card</h2>
+<div class="row" style="margin-top:0">
+  <a class="btn alt" href="DOOM.BIN" download>DOOM.BIN</a>
+  <a class="btn alt" href="https://freedoom.github.io/download.html" target="_blank" rel="noopener">Freedoom</a>
+</div>
+<p data-l="pl">Gra to <b>Freedoom: Phase 1</b> — darmowa wersja Dooma. Z paczki Freedoom weź plik <code>freedoom1.wad</code>. Na karcie:</p>
+<p data-l="en">The game is <b>Freedoom: Phase 1</b> — a free version of Doom. From the Freedoom package take <code>freedoom1.wad</code>. On the card:</p>
+<div class="panel tree">IC-705/705EDOOM.dat<br>DOOM/DOOM.BIN<br>DOOM/FREEDOOM1.WAD</div>
+
+<h2 data-l="pl">4. Wgraj firmware</h2>
+<h2 data-l="en">4. Flash the firmware</h2>
+<p data-l="pl"><b>MENU → SET → SD Card → Firmware Update</b>, wybierz <code>705EDOOM.dat</code> i postępuj według komunikatów radia. Po starcie na ekranie pojawi się napis <i>Modified firmware by SP8RPA</i>.</p>
+<p data-l="en"><b>MENU → SET → SD Card → Firmware Update</b>, choose <code>705EDOOM.dat</code> and follow the radio's prompts. After start-up the screen shows <i>Modified firmware by SP8RPA</i>.</p>
+
+<h2 data-l="pl">5. Graj</h2>
+<h2 data-l="en">5. Play</h2>
+<div class="panel warn">
+  <p data-l="pl">Gra zatrzymuje główny procesor radia, ale <b>odbiornik pracuje dalej</b> i słychać go razem z grą. Przed grą ustaw: tryb <b>FM</b>, <b>SQL</b> do oporu w prawo, <b>wolną częstotliwość</b>. <b>Nie naciskaj PTT</b> podczas gry.</p>
+  <p data-l="en">The game stops the radio's main processor, but the <b>receiver keeps running</b> and is heard together with the game. Before playing set: <b>FM</b> mode, <b>SQL</b> fully clockwise, a <b>free frequency</b>. <b>Do not press PTT</b> while playing.</p>
+</div>
+<p data-l="pl"><b>FUNCTION</b> → druga strona → kafelek <b>DOOM / PLAY</b>. Wyjście: MENU → Quit Game → QUICK (radio się zrestartuje).</p>
+<p data-l="en"><b>FUNCTION</b> → second page → the <b>DOOM / PLAY</b> tile. To quit: MENU → Quit Game → QUICK (the radio restarts).</p>
+<table>
+  <tr><td>MAIN DIAL</td><td data-l="pl">obrót</td><td data-l="en">turn</td></tr>
+  <tr><td>PBT</td><td data-l="pl">naprzód / wstecz (w menu: góra / dół)</td><td data-l="en">forward / back (menu: up / down)</td></tr>
+  <tr><td>MULTI</td><td data-l="pl">krok w bok</td><td data-l="en">strafe</td></tr>
+  <tr><td>FUNCTION, RIT</td><td data-l="pl">strzał</td><td data-l="en">fire</td></tr>
+  <tr><td>M.SCOPE, SCAN</td><td data-l="pl">otwórz / użyj</td><td data-l="en">open / use</td></tr>
+  <tr><td>MENU, EXIT</td><td data-l="pl">menu gry</td><td data-l="en">game menu</td></tr>
+  <tr><td>QUICK</td><td data-l="pl">wybierz / potwierdź</td><td data-l="en">select / confirm</td></tr>
+  <tr><td>XFC / MPAD</td><td data-l="pl">naprzód / wstecz</td><td data-l="en">forward / back</td></tr>
+  <tr><td>AUTO TUNE / SPEECH</td><td data-l="pl">zmiana broni</td><td data-l="en">change weapon</td></tr>
+  <tr><td>VOX</td><td data-l="pl">mapa</td><td data-l="en">map</td></tr>
+  <tr><td>CALL</td><td data-l="pl">bieg</td><td data-l="en">run</td></tr>
+</table>
+
+<h2 data-l="pl">Licencja i autorzy</h2>
+<h2 data-l="en">Licence and credits</h2>
+<p data-l="pl">Kod: <a href="https://github.com/SP8RPA/ic-705-DOOM">github.com/SP8RPA/ic-705-DOOM</a>, licencja GPL-3.0-or-later z dodatkowym warunkiem: każda kopia i przeróbka musi zachować napis <b>„Modified firmware by SP8RPA”</b> (w plikach, w opisie i na ekranie startowym radia). Silnik: Doom (id Software, GPL) przez doomgeneric i Chocolate Doom; muzyka: DOSBox DBOPL; gra: Freedoom (BSD). Format pliku firmware według otwartych narzędzi <a href="https://github.com/sq6emm/ic705-ic9700-ic905-bring-your-own-firmware">SQ6EMM</a> (MIT). Pomysł strony za <a href="https://bi1bif.github.io/IC-705-Firmware/">BI1BIF</a>. Doom® jest znakiem towarowym id Software; projekt nie jest powiązany z id Software ani z Icom.</p>
+<p data-l="en">Code: <a href="https://github.com/SP8RPA/ic-705-DOOM">github.com/SP8RPA/ic-705-DOOM</a>, licence GPL-3.0-or-later with an additional term: every copy and modified version must keep the attribution <b>"Modified firmware by SP8RPA"</b> (in the files, the documentation and on the radio's start-up screen). Engine: Doom (id Software, GPL) via doomgeneric and Chocolate Doom; music: DOSBox DBOPL; game: Freedoom (BSD). Firmware file format after the open <a href="https://github.com/sq6emm/ic705-ic9700-ic905-bring-your-own-firmware">SQ6EMM</a> tools (MIT). Page idea after <a href="https://bi1bif.github.io/IC-705-Firmware/">BI1BIF</a>. Doom® is a trademark of id Software; this project is not affiliated with id Software or Icom.</p>
+
+<footer>Modified firmware by SP8RPA · 73</footer>
+</main>
+
+<script src="patcher.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const setLang = (l) => { document.body.classList.toggle('en', l === 'en'); document.documentElement.lang = l;
+    $('b-pl').classList.toggle('on', l === 'pl'); $('b-en').classList.toggle('on', l === 'en');
+    try { localStorage.setItem('lang', l); } catch (e) {} };
+  $('b-pl').onclick = () => setLang('pl'); $('b-en').onclick = () => setLang('en');
+  let saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
+  setLang(saved || ((navigator.language || 'pl').startsWith('pl') ? 'pl' : 'en'));
+
+  let file = null, patch = null;
+  fetch('patch-e140.json').then((r) => r.json()).then((p) => { patch = p; if (file) $('go').disabled = false; })
+    .catch(() => line('nie mogę wczytać łatki / cannot load the patch (patch-e140.json)', 'err'));
+  const log = $('log');
+  function line(t, cls, replace) {
+    if (replace && log.lastChild && log.lastChild.dataset && log.lastChild.dataset.p) log.lastChild.remove();
+    const d = document.createElement('div'); d.textContent = t; if (cls) d.className = cls; if (replace) d.dataset.p = 1; log.appendChild(d);
+  }
+  function pick(f) { file = f; $('fname').textContent = f ? f.name + ' (' + f.size.toLocaleString() + ' B)' : ''; $('go').disabled = !(f && patch); log.textContent = ''; }
+  $('file').onchange = (e) => pick(e.target.files[0]);
+  const drop = $('drop');
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); });
+  $('go').onclick = async () => {
+    $('go').disabled = true; log.textContent = '';
+    try {
+      const input = new Uint8Array(await file.arrayBuffer());
+      await new Promise((r) => setTimeout(r, 20));
+      const res = await IC705Patcher.build(input, patch, (m, progress) => line(m, null, progress));
+      if (patch.output_sha256 && res.sha256 !== patch.output_sha256) throw new Error('wynik różni się od sprawdzonego / output differs from the tested build');
+      line('OK — ' + patch.output_name, 'ok');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([res.dat], { type: 'application/octet-stream' }));
+      a.download = patch.output_name; document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) { line(String(e.message || e), 'err'); }
+    $('go').disabled = false;
+  };
+})();
+</script>
+</body>
+</html>
