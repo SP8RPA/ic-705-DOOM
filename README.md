@@ -5,6 +5,8 @@
 Doom (Freedoom) on an Icom IC-705 transceiver. 😎📻
 *Doom (Freedoom) na radiu Icom IC-705.*
 
+▶ **Video / Film:** https://www.youtube.com/watch?v=LD2GZp643N8
+
 > ## ⚠ WARNING / UWAGA
 > - Unofficial software, tested **only on the E version** of the radio (firmware 1.40).
 > - Flashing it **may damage your radio**.
