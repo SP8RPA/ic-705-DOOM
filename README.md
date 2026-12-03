@@ -23,7 +23,9 @@ worked on). Leaving the game restarts the radio into normal operation.*
 |---|---|
 | Ekran, karta SD, start gry | działa na radiu |
 | Klawisze i pokrętła | działa na radiu |
-| Efekty dźwiękowe i muzyka | działa w symulacji, test na radiu w toku |
+| Efekty dźwiękowe i muzyka | działa na radiu |
+| Duże mapy Freedoom (podniesione limity silnika) | działa na radiu (wersja 0.6) |
+| Wyciszenie odbiornika na czas gry | jeszcze nie |
 | Dotyk | jeszcze nie |
 | Publiczne narzędzie do nałożenia zmian na własny plik firmware | w przygotowaniu |
 
