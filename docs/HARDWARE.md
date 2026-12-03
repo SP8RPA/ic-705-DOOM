@@ -16,6 +16,8 @@ na radiu (numer filmu/zdjęcia z rozmowy). Nic tu nie nadaje i nie zapisuje na k
 | Fabryczna funkcja restartu **0x200780B4** (watchdog WTCSR 0xFCFE0000, tryb resetu) — wywołana z naszego kodu restartuje radio do normalnego startu | VERIFIED_STATIC (`tools/verify_doom_tile.py`), OWNER_REPORTED d01/d03/d04/d05: radio wraca samo |
 | Watchdog przy starcie jest wyłączany (0x2007C220, WTCSR=0xA518) — zatrzymane radio się samo nie restartuje | VERIFIED_STATIC; OWNER_REPORTED: stan trwał tyle, ile chcieliśmy |
 | Mapa MMU: `.data`/sterta (0x20380000..) mają ten sam atrybut co kod → można tam wykonywać kod | VERIFIED_STATIC (`mmu_map.py`), OWNER_REPORTED: DOOM.BIN działa spod 0x20400000 |
+| Tablica stron MMU (TTBR0) leży pod **0x20000000** (zapis `mcr p15,0,r0,c2,c0,0` pod 0x201251E4, r0 = 0x20000000 \| 9); fabryczny restart 0x200780B4 używa tylko rejestrów → po zatrzymaniu radia obszar 0x20380000..0x20400000 (dane fabrycznego programu) jest wolny | VERIFIED_STATIC; używany od wersji 0.5 gry (duże tablice silnika) |
+| Pamięć dla gry po zatrzymaniu radia: główna sterta od końca DOOM.BIN do buforów ekranu 0x208AE000 (~4,1 MB, w tym dawna pula DMA 0x2084C000..), druga 0x2092D800..0x209E0000 (obszar roboczy GUI, niewyświetlany), stos 0x209E0000..0x209F0000 | OFFLINE_TESTED (wersja 32-bit na komputerze z tymi rozmiarami: 12 największych map Freedoom po 180 s) |
 | Po przejęciu trzeba zatrzymać **wszystkie 16 kanałów DMA** (CHCTRL +0x28 = CLREN; kanały 8..15 od 0xE8200400) — inaczej dźwięk itp. piszą dalej po pamięci | HYPOTHESIS co do konieczności; OWNER_REPORTED: z zatrzymaniem Doom działa stabilnie |
 
 Program startowy w obrazie (`src/loader.c`, obraz `ic705d05`): kafelek → przerwania off, własny

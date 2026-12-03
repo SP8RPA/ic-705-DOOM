@@ -18,4 +18,4 @@ typedef enum { opl_doom1_1_666, opl_doom2_1_666, opl_doom_1_9 } opl_driver_ver_t
 #define M_WriteFile ic_mus_writefile
 FILE *ic_mus_fopen(const char *name, const char *mode);
 int ic_mus_remove(const char *name);
-static inline void *I_Realloc(void *p, size_t n) { void *q = realloc(p, n); if (!q && n) { extern void I_Error(char *, ...); I_Error("I_Realloc: brak pamieci"); } return q; }
+static inline void *I_Realloc(void *p, size_t n) { void *q = realloc(p, n); if (!q && n) { extern void I_Error(char *, ...); I_Error("I_Realloc: out of memory"); } return q; }

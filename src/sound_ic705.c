@@ -26,6 +26,7 @@ typedef struct {
     uint32_t len, pos, step;            /* pos, step: 16.16 */
     int vl, vr;                         /* 0..255 */
     int active;
+    int lump;                           /* trzymany lump (PU_STATIC) albo -1 */
 } chan_t;
 static chan_t ch[NCH];
 static int inited = 0;
@@ -64,7 +65,7 @@ static void set_vol(chan_t *k, int vol, int sep)
     k->vr = (vol * sep) / 127;
 }
 
-static boolean S_Init(boolean use_sfx_prefix) { (void)use_sfx_prefix; memset(ch, 0, sizeof ch); inited = 1; return true; }
+static boolean S_Init(boolean use_sfx_prefix) { (void)use_sfx_prefix; memset(ch, 0, sizeof ch); for (int i = 0; i < NCH; i++) ch[i].lump = -1; inited = 1; return true; }
 static void S_Shutdown(void) { inited = 0; }
 static int S_GetSfxLumpNum(sfxinfo_t *s)
 {
@@ -72,7 +73,23 @@ static int S_GetSfxLumpNum(sfxinfo_t *s)
     snprintf(n, sizeof n, "ds%s", s->name);
     return W_CheckNumForName(n);
 }
-static void S_Update(void) { void ic_sound_pump(void); ic_sound_pump(); }
+/* Lump dzwieku jest trzymany (PU_STATIC) tylko gdy gra; potem wraca do PU_CACHE, zeby
+ * strefa mogla go usunac.  Wczesniej zostawal PU_STATIC na zawsze: pamiec gry malala
+ * i dzielila sie na kawalki (duze mapy Freedoom konczyly sie "Z_Malloc: failed"). */
+static void release_lump(int c)
+{
+    int l = ch[c].lump;
+    if (l < 0) return;
+    ch[c].lump = -1;
+    for (int i = 0; i < NCH; i++) if (i != c && ch[i].lump == l) return;   /* inny kanal jeszcze gra */
+    W_ReleaseLumpNum(l);
+}
+static void S_Update(void)
+{
+    void ic_sound_pump(void);
+    ic_sound_pump();
+    for (int c = 0; c < NCH; c++) if (!ch[c].active && ch[c].lump >= 0) release_lump(c);
+}
 static void S_UpdateParams(int c, int vol, int sep) { if (c >= 0 && c < NCH) set_vol(&ch[c], vol, sep); }
 static int S_Start(sfxinfo_t *s, int c, int vol, int sep)
 {
@@ -80,10 +97,13 @@ static int S_Start(sfxinfo_t *s, int c, int vol, int sep)
     int lump = s->lumpnum;
     if (lump < 0) lump = S_GetSfxLumpNum(s);
     if (lump < 0) return -1;
+    ch[c].active = 0;
+    release_lump(c);
     const uint8_t *d = W_CacheLumpNum(lump, PU_STATIC);
     int ln = W_LumpLength(lump);
     /* naglowek DMX: 03 00, czestotliwosc (16 bit), dlugosc (32 bit), 16 bajtow wypelnienia */
-    if (ln < 8 || d[0] != 3 || d[1] != 0) return -1;
+    if (ln < 8 || d[0] != 3 || d[1] != 0) { W_ReleaseLumpNum(lump); return -1; }
+    ch[c].lump = lump;
     uint32_t rate = d[2] | d[3] << 8, n = d[4] | d[5] << 8 | (uint32_t)d[6] << 16 | (uint32_t)d[7] << 24;
     if (n > (uint32_t)ln - 8) n = (uint32_t)ln - 8;
     const uint8_t *pcm = d + 8;

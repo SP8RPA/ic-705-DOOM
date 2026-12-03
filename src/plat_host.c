@@ -7,19 +7,33 @@
 #include "plat.h"
 #include <stddef.h>
 
+#ifdef __i386__
+/* wersja 32-bitowa (./build.sh host32): wskazniki 4 B jak na radiu, wiec zuzycie pamieci
+ * przez mapy jest takie jak na IC-705 (x86-64 zawyza je prawie dwukrotnie) */
+static long sys(long n, long a, long b, long c)
+{
+    static const unsigned char map[61] = { [0] = 3, [1] = 4, [2] = 5, [3] = 6, [8] = 19, [60] = 1 };
+    long r;
+    __asm__ volatile("int $0x80" : "=a"(r) : "a"((long)map[n]), "b"(a), "c"(b), "d"(c) : "memory");
+    return r;
+}
+#else
 static long sys(long n, long a, long b, long c)
 {
     long r;
     __asm__ volatile("syscall" : "=a"(r) : "a"(n), "D"(a), "S"(b), "d"(c) : "rcx", "r11", "memory");
     return r;
 }
+#endif
 static void wr(const char *s) { long n = 0; while (s[n]) n++; sys(1, 2, (long)s, n); }
 
 static uint16_t fbm[2][LCD_W * LCD_H];
 volatile uint16_t *const plat_fb[2] = { fbm[0], fbm[1] };
 
 /* sterta: duzy statyczny obszar jak RAM radia (ok. 5 MB) */
-__asm__(".bss\n.globl __heap_start\n.globl __heap_end\n.balign 16\n__heap_start: .skip 5959680\n__heap_end:\n.text\n");
+/* sterty jak na radiu (link.ld): glowna ~4,09 MB, druga 714 KB */
+__asm__(".bss\n.globl __heap_start\n.globl __heap_end\n.balign 16\n__heap_start: .skip 4289920\n__heap_end:\n"
+        ".globl __heap2_start\n.globl __heap2_end\n.balign 16\n__heap2_start: .skip 731136\n__heap2_end:\n.text\n");
 
 /* ---- karta */
 static int imgfd = -1;
@@ -102,7 +116,11 @@ void _start_c(long *sp)
     *R(0xE4) = 1; *R(0x24) = 0; *R(0x1E) = 0x2000; *R(0xD8) = 0x1010;   /* jak na radiu (ic705d04) */
     ic_main();
 }
+#ifdef __i386__
+__asm__(".globl _start\n_start:\n mov %esp, %eax\n and $-16, %esp\n sub $12, %esp\n push %eax\n call _start_c\n hlt\n");
+#else
 __asm__(".globl _start\n_start:\n mov %rsp, %rdi\n and $-16, %rsp\n call _start_c\n hlt\n");
+#endif
 
 /* ---- dzwiek na komputerze: co 2048 ramek (42,7 ms czasu wirtualnego) bufor "zabrany",
  * a jego zawartosc dopisywana do host_out/sound.raw (16 bit, stereo, 48 kHz) */
@@ -132,3 +150,32 @@ void plat_audio_filled(int idx, uint32_t *buf, int frames)
 
 /* na komputerze nie ma pokretel */
 void ic_input_sample(void) { }
+
+#ifdef __i386__
+/* dzielenie 64-bitowe dla wersji 32-bitowej (brak 32-bitowego libgcc) */
+typedef unsigned long long u64_t;
+static u64_t udm(u64_t n, u64_t d, u64_t *rem)
+{
+    u64_t q = 0, r = 0;
+    for (int i = 63; i >= 0; i--) {
+        r = (r << 1) | ((n >> i) & 1);
+        if (r >= d) { r -= d; q |= (u64_t)1 << i; }
+    }
+    if (rem) *rem = r;
+    return q;
+}
+u64_t __udivdi3(u64_t n, u64_t d) { return udm(n, d, 0); }
+u64_t __umoddi3(u64_t n, u64_t d) { u64_t r; udm(n, d, &r); return r; }
+long long __divdi3(long long n, long long d)
+{
+    int neg = (n < 0) ^ (d < 0);
+    u64_t q = udm(n < 0 ? -(u64_t)n : (u64_t)n, d < 0 ? -(u64_t)d : (u64_t)d, 0);
+    return neg ? -(long long)q : (long long)q;
+}
+long long __moddi3(long long n, long long d)
+{
+    u64_t r;
+    udm(n < 0 ? -(u64_t)n : (u64_t)n, d < 0 ? -(u64_t)d : (u64_t)d, &r);
+    return n < 0 ? -(long long)r : (long long)r;
+}
+#endif

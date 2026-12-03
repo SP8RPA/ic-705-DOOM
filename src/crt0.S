@@ -44,6 +44,12 @@ _start:
 2:  cmp     r0, r1
     strlo   r2, [r0], #4
     blo     2b
+    @ zerowanie .hibss (duze tablice silnika w wolnym obszarze GUI, link.ld)
+    ldr     r0, =__hibss_start
+    ldr     r1, =__hibss_end
+4:  cmp     r0, r1
+    strlo   r2, [r0], #4
+    blo     4b
     bl      plat_hw_init
     bl      ic_main
 3:  b       3b

@@ -148,20 +148,30 @@ char *strtok(char *s, const char *d)
     return t;
 }
 char *strdup(const char *s) { size_t n = strlen(s) + 1; char *d = malloc(n); if (d) memcpy(d, s, n); return d; }
-char *strerror(int e) { (void)e; return "blad"; }
+char *strerror(int e) { (void)e; return "error"; }
 
 /* ------------------------------------------------------------------ sterta
  * Prosta sterta pierwszego dopasowania z laczeniem wolnych blokow.  Doom bierze jeden
  * duzy blok na swoja strefe (Z_Init) i kilka malych -- to wystarcza. */
-extern char __heap_start[], __heap_end[];
+extern char __heap_start[], __heap_end[];      /* glowna sterta (strefa Dooma) */
+extern char __heap2_start[], __heap2_end[];    /* druga, mniejsza: drobne malloc() */
 typedef struct blk { size_t size; struct blk *next; int free; int pad; } blk_t;
-static blk_t *heap = NULL;
+static blk_t *heap = NULL;                     /* lista: najpierw druga sterta, potem glowna */
+static blk_t *main_arena = NULL;
 
+static blk_t *arena(char *b, char *e)
+{
+    blk_t *h = (blk_t *)(((uintptr_t)b + 15) & ~15u);
+    if ((char *)(h + 2) >= e) return NULL;
+    h->size = (size_t)((uintptr_t)e - (uintptr_t)h) - sizeof(blk_t);
+    h->next = NULL; h->free = 1;
+    return h;
+}
 static void heap_init(void)
 {
-    heap = (blk_t *)(((uintptr_t)__heap_start + 15) & ~15u);
-    heap->size = (size_t)((uintptr_t)__heap_end - (uintptr_t)heap) - sizeof(blk_t);
-    heap->next = NULL; heap->free = 1;
+    main_arena = arena(__heap_start, __heap_end);
+    blk_t *h2 = arena(__heap2_start, __heap2_end);
+    if (h2) { h2->next = main_arena; heap = h2; } else heap = main_arena;
 }
 size_t ic_heap_free(void)
 {
@@ -170,20 +180,22 @@ size_t ic_heap_free(void)
     for (blk_t *b = heap; b; b = b->next) if (b->free) t += b->size;
     return t;
 }
+static void *take(blk_t *b, size_t n)
+{
+    if (b->size >= n + sizeof(blk_t) + 16) {
+        blk_t *r = (blk_t *)((char *)(b + 1) + n);
+        r->size = b->size - n - sizeof(blk_t); r->next = b->next; r->free = 1;
+        b->size = n; b->next = r;
+    }
+    b->free = 0;
+    return b + 1;
+}
 void *malloc(size_t n)
 {
     if (!heap) heap_init();
     n = (n + 15) & ~(size_t)15;
-    for (blk_t *b = heap; b; b = b->next) {
-        if (!b->free || b->size < n) continue;
-        if (b->size >= n + sizeof(blk_t) + 16) {
-            blk_t *r = (blk_t *)((char *)(b + 1) + n);
-            r->size = b->size - n - sizeof(blk_t); r->next = b->next; r->free = 1;
-            b->size = n; b->next = r;
-        }
-        b->free = 0;
-        return b + 1;
-    }
+    for (blk_t *b = heap; b; b = b->next)
+        if (b->free && b->size >= n) return take(b, n);
     return NULL;
 }
 void free(void *p)
@@ -191,16 +203,43 @@ void free(void *p)
     if (!p) return;
     blk_t *b = (blk_t *)p - 1;
     b->free = 1;
+    /* laczymy tylko bloki lezace w pamieci tuz obok siebie (dwie sterty nie sa ciagle) */
     for (blk_t *x = heap; x; x = x->next)
-        while (x->free && x->next && x->next->free) { x->size += sizeof(blk_t) + x->next->size; x->next = x->next->next; }
+        while (x->free && x->next && x->next->free && (char *)(x + 1) + x->size == (char *)x->next) {
+            x->size += sizeof(blk_t) + x->next->size; x->next = x->next->next; }
+}
+/* Strefa Dooma (I_ZoneBase): najwiekszy wolny blok minus zapas na pozniejsze malloc().
+ * ic_zone_kb > 0 wymusza rozmiar (testy na komputerze). */
+int ic_zone_kb = 0;
+void *ic_zone_alloc(int *size)
+{
+    if (!heap) heap_init();
+    blk_t *best = NULL;
+    for (blk_t *b = heap; b; b = b->next) if (b->free && (!best || b->size > best->size)) best = b;
+    if (!best) return NULL;
+    size_t n = best->size > 512 * 1024 ? best->size - 256 * 1024 : best->size / 2;
+    if (ic_zone_kb > 0 && (size_t)ic_zone_kb * 1024 < n) n = (size_t)ic_zone_kb * 1024;
+    n &= ~(size_t)15;
+    *size = (int)n;
+    return take(best, n);
 }
 void *calloc(size_t a, size_t b) { void *p = malloc(a * b); if (p) memset(p, 0, a * b); return p; }
+/* realloc z zapasem 25%: midifile.c powieksza tablice zdarzen o JEDEN element naraz,
+ * a bez zapasu kazde powiekszenie zostawialo dziure i druga sterta sie konczyla
+ * ("I_Realloc: out of memory" na E1M3).  Najpierw probujemy dolaczyc wolny blok obok. */
 void *realloc(void *p, size_t n)
 {
     if (!p) return malloc(n);
     blk_t *b = (blk_t *)p - 1;
     if (b->size >= n) return p;
-    void *q = malloc(n);
+    blk_t *x = b->next;
+    if (x && x->free && (char *)(b + 1) + b->size == (char *)x && b->size + sizeof(blk_t) + x->size >= n) {
+        b->size += sizeof(blk_t) + x->size; b->next = x->next;
+        return p;
+    }
+    size_t want = n + n / 4 + 64;
+    void *q = malloc(want);
+    if (!q) q = malloc(n);
     if (q) { memcpy(q, p, b->size); free(p); }
     return q;
 }

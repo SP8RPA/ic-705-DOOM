@@ -127,7 +127,7 @@ void ic_main(void)
     con_color(0xFFE0);
     con_puts("IC-705 DOOM  (doomgeneric + Freedoom)\n");
     con_puts("Modified firmware by SP8RPA\n");
-    con_puts("Version 0.4 (2026-12-03): smoother PBT/MULTI knobs\n");
+    con_puts("Version 0.5 (2026-12-03): bigger maps, more memory\n");
     con_color(0xFFFF);
     con_show();
     if (sd_init() < 0) { printf("SD card ERROR (code %x)\n", (unsigned)sd_last_err); exit(1); }
@@ -141,11 +141,8 @@ void ic_main(void)
     }
     if (!iwad) { printf("no game file (WAD) in the DOOM folder\n"); exit(3); }
     size_t freeb = ic_heap_free();
-    int mb = (int)((freeb - 768 * 1024) / (1024 * 1024));
-    if (mb > 8) mb = 8;
-    static char mbs[8];
-    snprintf(mbs, sizeof mbs, "%d", mb);
-    printf("game file: %s, free memory %u KB -> zone %d MB\n", iwad, (unsigned)(freeb / 1024), mb);
+    static char mbs[8] = "0";                           /* -mb nieuzywane: strefa = ic_zone_alloc() */
+    printf("game file: %s, free memory %u KB\n", iwad, (unsigned)(freeb / 1024));
     ic_sound_start();
     static char *argv[] = { "doom", "-iwad", NULL, "-mb", NULL, "-warp", "1", "1", "-skill", "2", NULL };
     argv[2] = (char *)iwad;

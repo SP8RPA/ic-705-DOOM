@@ -5,6 +5,7 @@
 # Budowanie Dooma dla IC-705 i programow testowych (bez glibc i libgcc, clang + ld.lld).
 #   ./build.sh arm              -> DOOM.BIN dla radia (do folderu DOOM na karcie SD)
 #   ./build.sh host [title]     -> wersja na komputer (x86-64 Linux) z emulowana karta
+#   ./build.sh host32           -> to samo w 32 bitach: zuzycie pamieci jak na radiu
 #   ./build.sh test PLIK.c      -> program testowy jako DOOM.BIN (np. inputtest4.c, audiotest.c)
 # Wymaga zrodel silnika z doomgeneric z nasza latka -- pobiera je ../scripts/get_doomgeneric.sh:
 #   ../scripts/get_doomgeneric.sh && ./build.sh arm
@@ -19,8 +20,9 @@ mode=$1
 case "$mode" in
 arm|test)
   CF="--target=armv7a-none-eabihf -mcpu=cortex-a9 -mfpu=vfpv3-d16 -mfloat-abi=hard -marm -O2 -w -ffreestanding -nostdinc -isystem $P/include -isystem $RES -fno-builtin-printf -ffunction-sections -fdata-sections -DDOOMGENERIC_RESX=320 -DDOOMGENERIC_RESY=200 -DFEATURE_SOUND -DIC705 -I$P -I$O/engine" ;;
-host)
-  CF="-O2 -g -w -ffreestanding -nostdinc -isystem $P/include -isystem $RES -fno-stack-protector -fno-pic -mno-red-zone -DDOOMGENERIC_RESX=320 -DDOOMGENERIC_RESY=200 -DFEATURE_SOUND -DIC705 -DIC_HOST -I$P -I$O/engine"
+host|host32)
+  [ "$mode" = host32 ] && M32=-m32 || M32=
+  CF="$M32 -O2 -g -w -ffreestanding -nostdinc -isystem $P/include -isystem $RES -fno-stack-protector -fno-pic -mno-red-zone -DDOOMGENERIC_RESX=320 -DDOOMGENERIC_RESY=200 -DFEATURE_SOUND -DIC705 -DIC_HOST -I$P -I$O/engine"
   [ "$2" = title ] && CF="$CF -DIC_HOST_TITLE" ;;
 *) echo "uzycie: $0 arm | host [title] | test PLIK.c"; exit 1 ;;
 esac
@@ -41,8 +43,8 @@ else
   if [ "$mode" = arm ]; then PL="plat_ic705.c arm_rt.c input_ic705.c"; else PL="plat_host.c"; fi
   for f in $COMMON $PL; do clang $CF -c "$P/$f" -o "$O/p_${f%.c}.o"; done
 fi
-if [ "$mode" = host ]; then
-  clang -static -nostdlib -fno-pic "$O"/*.o -o "$O/doom_host"; echo "zbudowane: $O/doom_host (uruchom: doom_host obraz_karty.img, wyniki w host_out/)"; exit 0
+if [ "$mode" = host ] || [ "$mode" = host32 ]; then
+  clang $M32 -static -nostdlib -fno-pic "$O"/*.o -o "$O/doom_host"; echo "zbudowane: $O/doom_host (uruchom: doom_host obraz_karty.img, wyniki w host_out/)"; exit 0
 fi
 clang $CF -c "$P/crt0.S" -o "$O/p_crt0.o"
 ld.lld -T "$P/link.ld" --gc-sections -o "$O/doom.elf" "$O"/*.o

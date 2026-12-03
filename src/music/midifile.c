@@ -1,3 +1,5 @@
+/* Modified for IC-705 DOOM by SP8RPA, 2026 (ReadTrack: pre-sized event array).
+ * Original file from Chocolate Doom, GPL-2.0-or-later; distributed here under GPL-3.0-or-later. */
 //
 // Copyright(C) 2005-2014 Simon Howard
 //
@@ -455,13 +457,20 @@ static boolean ReadTrack(midi_track_t *track, FILE *stream)
 
     last_event_type = 0;
 
+    /* IC-705: zamiast powiekszania tablicy o jedno zdarzenie naraz (szczyt zuzycia
+     * pamieci ~2,5x i dziury na stercie) -- od razu miejsce na len/3 zdarzen (zdarzenie
+     * ma zwykle >= 3 bajty), a gdyby zabraklo, powiekszanie o 25%. */
+    unsigned int cap = track->data_len / 3 + 16;
+    track->events = I_Realloc(NULL, sizeof(midi_event_t) * cap);
+
     for (;;)
     {
-        // Resize the track slightly larger to hold another event:
-
-        new_events = I_Realloc(track->events, 
-                             sizeof(midi_event_t) * (track->num_events + 1));
-        track->events = new_events;
+        if (track->num_events >= cap)
+        {
+            cap += cap / 4 + 16;
+            new_events = I_Realloc(track->events, sizeof(midi_event_t) * cap);
+            track->events = new_events;
+        }
 
         // Read the next event:
 
