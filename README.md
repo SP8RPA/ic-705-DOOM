@@ -35,7 +35,8 @@ own risk.*
 - `src/` — program gry dla radia: start z karty SD, ekran, sterowanie, dźwięk, muzyka, własna
   mini-biblioteka C; `src/build.sh` buduje `DOOM.BIN` (folder `DOOM` na karcie SD), wersję na
   komputer (symulacja z emulowaną kartą) i programy testowe.
-- `radio-tests/` — kafelek DOOM w menu radia i pierwsze testy (ekran, karta SD, okno diagnostyczne).
+- `radio-tests/` — kafelek DOOM w menu radia, napis „Modified firmware by SP8RPA” na ekranie startowym
+  radia (`boot_banner.S`) i pierwsze testy (ekran, karta SD, okno diagnostyczne).
 - `docs/HARDWARE.md` — co udało się ustalić o sprzęcie IC-705 (ekran, karta SD, panel przedni,
   pokrętła, dźwięk), z oznaczeniem, skąd to wiadomo.
 - `patches/doomgeneric.patch` — nasze poprawki silnika; `scripts/get_doomgeneric.sh` pobiera silnik.
