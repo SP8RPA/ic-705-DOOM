@@ -99,7 +99,8 @@
 <h2 data-l="pl">3. Przygotuj kartę microSD</h2>
 <h2 data-l="en">3. Prepare the microSD card</h2>
 <div class="row" style="margin-top:0">
-  <a class="btn alt" href="DOOM.BIN" download>DOOM.BIN</a>
+  <a class="btn alt" id="doombin" href="DOOM.BIN" download>DOOM.BIN</a>
+  <span id="dlcount" style="color:var(--dim);font-size:14px"></span>
   <a class="btn alt" href="https://freedoom.github.io/download.html" target="_blank" rel="noopener">Freedoom</a>
 </div>
 <ol data-l="en">
@@ -214,6 +215,25 @@
     } catch (e) { line(String(e.message || e), 'err'); }
     $('go').disabled = false;
   };
+})();
+</script>
+<script>
+/* Licznik pobrań: DOOM.BIN z wydań (Releases) na GitHubie -- GitHub sam liczy pobrania
+ * plików wydań.  Bez wydania przycisk zostaje przy docs/DOOM.BIN, a licznik się nie pokazuje. */
+(function () {
+  fetch('https://api.github.com/repos/SP8RPA/ic-705-DOOM/releases?per_page=100')
+    .then((r) => (r.ok ? r.json() : []))
+    .then((rels) => {
+      let total = 0, latest = null;
+      for (const r of rels) for (const a of r.assets || [])
+        if (/^DOOM\.BIN$/i.test(a.name)) { total += a.download_count; if (!latest) latest = a.browser_download_url; }
+      if (!latest) return;
+      document.getElementById('doombin').href = latest;
+      const n = total.toLocaleString();
+      document.getElementById('dlcount').innerHTML =
+        '<span data-l="en">downloaded ' + n + '×</span><span data-l="pl">pobrano ' + n + '×</span>';
+    })
+    .catch(() => {});
 })();
 </script>
 </body>
