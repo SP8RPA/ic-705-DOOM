@@ -1,0 +1,89 @@
+diff --git a/doomgeneric/d_main.c b/doomgeneric/d_main.c
+index 9012e5f..a223f3c 100644
+--- a/doomgeneric/d_main.c
++++ b/doomgeneric/d_main.c
+@@ -57,6 +57,9 @@
+ #include "i_system.h"
+ #include "i_timer.h"
+ #include "i_video.h"
++#include "i_swap.h"
++#include "v_patch.h"
++#include "r_defs.h"
+ 
+ #include "g_game.h"
+ 
+@@ -485,7 +488,25 @@ void D_PageTicker (void)
+ //
+ void D_PageDrawer (void)
+ {
+-    V_DrawPatch (0, 0, W_CacheLumpName(pagename, PU_CACHE));
++    /* IC-705 port: strona CREDIT Freedoom 0.8 jest pusta (1x1) -- nic jej nie zakrywalo i w menu
++       zostawaly resztki napisow i kursora z poprzednich klatek */
++    /* ...a Freedoom 0.8 ma pusty CREDIT (1x1): wtedy zostaje ekran tytulowy */
++    patch_t *pg = W_CacheLumpName(pagename, PU_CACHE);
++    if (SHORT(pg->width) < SCREENWIDTH) pg = W_CacheLumpName(DEH_String("TITLEPIC"), PU_CACHE);
++    memset(I_VideoBuffer, 0, SCREENWIDTH * SCREENHEIGHT);
++    V_DrawPatch (0, 0, pg);
++    /* IC-705 port: przy otwartym menu tlo przyciemnione (logo i "Phase 1" z obrazu
++       tytulowego zlewaly sie z napisami menu) */
++    {
++        extern boolean menuactive;
++        extern lighttable_t *colormaps;
++        if (menuactive && colormaps)
++        {
++            const lighttable_t *dark = colormaps + 29 * 256;
++            for (int i = 0; i < SCREENWIDTH * SCREENHEIGHT; i++)
++                I_VideoBuffer[i] = dark[I_VideoBuffer[i]];
++        }
++    }
+ }
+ 
+ 
+diff --git a/doomgeneric/g_game.c b/doomgeneric/g_game.c
+index 9954d78..d8a9fd6 100644
+--- a/doomgeneric/g_game.c
++++ b/doomgeneric/g_game.c
+@@ -2183,6 +2183,13 @@ void G_DoPlayDemo (void)
+         //I_Error(message, demoversion, G_VanillaVersionCode(),
+         printf(message, demoversion, G_VanillaVersionCode(),
+                          DemoVersionDescription(demoversion));
++        /* IC-705 port: Freedoom ma dema z innej wersji silnika -- pomin je zamiast
++           probowac odtworzyc (co konczylo sie bledem W_GetNumForName) */
++        printf("\n(demo pominiete)\n");
++        Z_ChangeTag(demobuffer, PU_CACHE);
++        gameaction = ga_nothing;
++        D_AdvanceDemo();
++        return;
+     }
+     
+     skill = *demo_p++; 
+diff --git a/doomgeneric/i_sound.c b/doomgeneric/i_sound.c
+index c80a9d1..5169d63 100644
+--- a/doomgeneric/i_sound.c
++++ b/doomgeneric/i_sound.c
+@@ -18,7 +18,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ 
+-#if defined(FEATURE_SOUND) && !defined(__DJGPP__)
++#if defined(FEATURE_SOUND) && !defined(__DJGPP__) && !defined(IC705)
+ #include <SDL_mixer.h>
+ #endif
+ 
+diff --git a/doomgeneric/r_data.c b/doomgeneric/r_data.c
+index 2d4b65b..43a11ad 100644
+--- a/doomgeneric/r_data.c
++++ b/doomgeneric/r_data.c
+@@ -780,8 +780,10 @@ int	R_TextureNumForName (char* name)
+ 
+     if (i==-1)
+     {
+-	I_Error ("R_TextureNumForName: %s not found",
+-		 name);
++	/* IC-705 port: Freedoom puts Boom colormap names (e.g. MFADEMAP)
++	   in sidedef texture fields; treat unknown names as "no texture"
++	   instead of aborting, like Boom-compatible ports do. */
++	return 0;
+     }
+     return i;
+ }

@@ -1,0 +1,10 @@
+third_party/
+*.o
+*.elf
+*.BIN
+*.bin
+*.wad
+*.WAD
+*.dat
+*.img
+host_out/
