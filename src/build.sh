@@ -19,10 +19,10 @@ mkdir -p "$O"; rm -f "$O"/*.o
 mode=$1
 case "$mode" in
 arm|test)
-  CF="--target=armv7a-none-eabihf -mcpu=cortex-a9 -mfpu=vfpv3-d16 -mfloat-abi=hard -marm -O2 -w -ffreestanding -nostdinc -isystem $P/include -isystem $RES -fno-builtin-printf -ffunction-sections -fdata-sections -DDOOMGENERIC_RESX=320 -DDOOMGENERIC_RESY=200 -DFEATURE_SOUND -DIC705 -I$P -I$O/engine" ;;
+  CF="--target=armv7a-none-eabihf -mcpu=cortex-a9 -mfpu=vfpv3-d16 -mfloat-abi=hard -marm -O2 -w -ffreestanding -nostdinc -isystem $P/include -isystem $RES -fno-builtin-printf -ffunction-sections -fdata-sections -DDOOMGENERIC_RESX=320 -DDOOMGENERIC_RESY=200 -DCMAP256 -DFEATURE_SOUND -DIC705 -I$P -I$O/engine" ;;
 host|host32)
   [ "$mode" = host32 ] && M32=-m32 || M32=
-  CF="$M32 -O2 -g -w -ffreestanding -nostdinc -isystem $P/include -isystem $RES -fno-stack-protector -fno-pic -mno-red-zone -DDOOMGENERIC_RESX=320 -DDOOMGENERIC_RESY=200 -DFEATURE_SOUND -DIC705 -DIC_HOST -I$P -I$O/engine"
+  CF="$M32 -O2 -g -w -ffreestanding -nostdinc -isystem $P/include -isystem $RES -fno-stack-protector -fno-pic -mno-red-zone -DDOOMGENERIC_RESX=320 -DDOOMGENERIC_RESY=200 -DCMAP256 -DFEATURE_SOUND -DIC705 -DIC_HOST -I$P -I$O/engine"
   [ "$2" = title ] && CF="$CF -DIC_HOST_TITLE" ;;
 *) echo "uzycie: $0 arm | host [title] | test PLIK.c"; exit 1 ;;
 esac

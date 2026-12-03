@@ -40,15 +40,24 @@ void DG_DrawFrame(void)
         first = 0; t_start = plat_ms();
         extern int con_visible; con_visible = 0;     /* komunikaty Dooma nie zamazuja gry */
     }
-    (void)pal565;
+    /* obraz gry 8-bit (CMAP256, 64 KB zamiast 256 KB) + paleta przeliczana na RGB565 */
+    {
+        struct ic_color { uint8_t b, g, r, a; };
+        extern int palette_changed;            /* boolean silnika (enum = int) */
+        extern struct ic_color colors[256];
+        if (palette_changed) {
+            for (int i = 0; i < 256; i++)
+                pal565[i] = (uint16_t)(((colors[i].r & 0xF8) << 8) | ((colors[i].g & 0xFC) << 3) | (colors[i].b >> 3));
+            palette_changed = 0;
+        }
+    }
     void ic_input_sample(void);
     for (int y = 0; y < oh; y++) {
         if (!(y & 7)) ic_input_sample();                 /* pokretla probkowane tez przy kopiowaniu */
-        const uint32_t *src = DG_ScreenBuffer + ys[y] * DOOMGENERIC_RESX;
+        const uint8_t *src = DG_ScreenBuffer + ys[y] * DOOMGENERIC_RESX;
         volatile uint16_t *d0 = plat_fb[0] + y * LCD_W + ox, *d1 = plat_fb[1] + y * LCD_W + ox;
         for (int x = 0; x < ow; x++) {
-            uint32_t p = src[xs[x]];
-            uint16_t c = (uint16_t)(((p >> 8) & 0xF800) | ((p >> 5) & 0x07E0) | ((p >> 3) & 0x001F));
+            uint16_t c = pal565[src[xs[x]]];
             d0[x] = c; d1[x] = c;
         }
     }
@@ -127,7 +136,7 @@ void ic_main(void)
     con_color(0xFFE0);
     con_puts("IC-705 DOOM  (doomgeneric + Freedoom)\n");
     con_puts("Modified firmware by SP8RPA\n");
-    con_puts("Version 0.5 (2026-12-03): bigger maps, more memory\n");
+    con_puts("Version 0.6 (2026-12-03): bigger maps, safe memory\n");
     con_color(0xFFFF);
     con_show();
     if (sd_init() < 0) { printf("SD card ERROR (code %x)\n", (unsigned)sd_last_err); exit(1); }

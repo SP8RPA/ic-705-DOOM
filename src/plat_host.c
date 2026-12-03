@@ -31,9 +31,9 @@ static uint16_t fbm[2][LCD_W * LCD_H];
 volatile uint16_t *const plat_fb[2] = { fbm[0], fbm[1] };
 
 /* sterta: duzy statyczny obszar jak RAM radia (ok. 5 MB) */
-/* sterty jak na radiu (link.ld): glowna ~4,09 MB, druga 714 KB */
-__asm__(".bss\n.globl __heap_start\n.globl __heap_end\n.balign 16\n__heap_start: .skip 4289920\n__heap_end:\n"
-        ".globl __heap2_start\n.globl __heap2_end\n.balign 16\n__heap2_start: .skip 731136\n__heap2_end:\n.text\n");
+/* sterty jak na radiu (link.ld): glowna ~3,57 MB, bez drugiej */
+__asm__(".bss\n.globl __heap_start\n.globl __heap_end\n.balign 16\n__heap_start: .skip 3746112\n__heap_end:\n"
+        ".globl __heap2_start\n.globl __heap2_end\n.balign 16\n__heap2_start: .skip 0\n__heap2_end:\n.text\n");
 
 /* ---- karta */
 static int imgfd = -1;

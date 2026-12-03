@@ -15,26 +15,25 @@ SECTIONS
   . = ALIGN(4);
   __image_end = .;
   __lo_bss = ALIGN(32);
-  /* Duze tablice silnika (podniesione limity: visplanes, openings, drawsegs, vissprites)
-   * w dawnym obszarze danych fabrycznego programu 0x20380000..0x20400000 (radio jest
-   * zatrzymane; tablica MMU lezy pod 0x20000000, a fabryczny restart 0x200780B4 nie
-   * uzywa RAM -- VERIFIED_STATIC), zeby glowna sterta (strefa Dooma) byla jak najwieksza. */
-  .hibss 0x20380000 (NOLOAD) : {
+  /* Tablica visplanes (podniesiony limit 256) w pelnoekranowym buforze roboczym GUI
+   * fabrycznego programu 0x209B3780.. -- jedyny z tych obszarow sprawdzony na radiu
+   * (ic705d01: zapis calego ekranu tam nic nie pokazal ani nie zepsul).
+   * Wersja 0.5 brala tez 0x20380000.., pule DMA 0x2084C000.. i obszar GUI 0x2092D800..:
+   * na radiu ekran zapelnial sie smieciami (OWNER_REPORTED 03.12, zdjecie 17546) --
+   * ktorys z nich jest jeszcze uzywany przez sprzet, wiec wrocily do nieuzywanych. */
+  .hibss 0x209B3780 (NOLOAD) : {
     __hibss_start = .;
-    *(.bss.visplanes .bss.openings .bss.drawsegs .bss.vissprites)
+    *(.bss.visplanes)
     . = ALIGN(16);
     __hibss_end = .;
   }
-  ASSERT(__hibss_end <= 0x20400000, "hibss nie miesci sie przed obrazem DOOM.BIN")
-  /* druga sterta (drobne malloc: katalog WAD, muzyka): obszar roboczy GUI fabrycznego
-   * programu, nie wyswietlany (test ic705d01); stos 64 KB: 0x209E0000..0x209F0000 */
-  __heap2_start = 0x2092D800;
-  __heap2_end = 0x209E0000;
+  ASSERT(__hibss_end <= 0x209E0000, "visplanes nie mieszcza sie przed stosem")
+  __heap2_start = 0;                    /* bez drugiej sterty */
+  __heap2_end = 0;
   .bss __lo_bss (NOLOAD) : { __bss_start = .; *(.bss .bss.* COMMON) . = ALIGN(4); __bss_end = .; }
   . = ALIGN(16);
   __heap_start = .;
-  /* do buforow ekranu 0x208AE000 -- razem z dawna pula DMA 0x2084C000.. (kanaly DMA
-   * zatrzymuje program startowy, nasz dzwiek ma bufory w .bss) */
-  __heap_end = 0x208AE000;
+  /* do puli DMA 0x2084C000 (jak w wersjach do 0.4, sprawdzone na radiu) */
+  __heap_end = 0x2084C000;
   /DISCARD/ : { *(.comment) *(.ARM.attributes) }
 }

@@ -217,7 +217,7 @@ void *ic_zone_alloc(int *size)
     blk_t *best = NULL;
     for (blk_t *b = heap; b; b = b->next) if (b->free && (!best || b->size > best->size)) best = b;
     if (!best) return NULL;
-    size_t n = best->size > 512 * 1024 ? best->size - 256 * 1024 : best->size / 2;
+    size_t n = best->size > 768 * 1024 ? best->size - 384 * 1024 : best->size / 2;
     if (ic_zone_kb > 0 && (size_t)ic_zone_kb * 1024 < n) n = (size_t)ic_zone_kb * 1024;
     n &= ~(size_t)15;
     *size = (int)n;

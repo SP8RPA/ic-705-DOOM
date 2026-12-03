@@ -161,7 +161,7 @@ index 2d4b65b..43a11ad 100644
      return i;
  }
 diff --git a/doomgeneric/r_defs.h b/doomgeneric/r_defs.h
-index a64ac84..6a0c5df 100644
+index a64ac84..1d5a95f 100644
 --- a/doomgeneric/r_defs.h
 +++ b/doomgeneric/r_defs.h
 @@ -48,7 +48,7 @@
@@ -169,12 +169,12 @@ index a64ac84..6a0c5df 100644
  #define SIL_BOTH		3
  
 -#define MAXDRAWSEGS		256
-+#define MAXDRAWSEGS		1024	/* IC-705: bylo 256 */
++#define MAXDRAWSEGS		512	/* IC-705: bylo 256 */
  
  
  
 diff --git a/doomgeneric/r_plane.c b/doomgeneric/r_plane.c
-index ea1611c..662dd21 100644
+index ea1611c..b781450 100644
 --- a/doomgeneric/r_plane.c
 +++ b/doomgeneric/r_plane.c
 @@ -30,6 +30,13 @@
@@ -196,7 +196,7 @@ index ea1611c..662dd21 100644
  
  // Here comes the obnoxious "visplane".
 -#define MAXVISPLANES	128
-+#define MAXVISPLANES	400	/* IC-705: Freedoom przekracza limit 128 (visplane overflow 150) */
++#define MAXVISPLANES	256	/* IC-705: Freedoom przekracza limit 128 (visplane overflow 150) */
  visplane_t		visplanes[MAXVISPLANES];
  visplane_t*		lastvisplane;
  visplane_t*		floorplane;
@@ -204,7 +204,7 @@ index ea1611c..662dd21 100644
  
  // ?
 -#define MAXOPENINGS	SCREENWIDTH*64
-+#define MAXOPENINGS	SCREENWIDTH*200	/* IC-705: limity jak w portach "limit-removing" */
++#define MAXOPENINGS	SCREENWIDTH*160	/* IC-705: limity jak w portach "limit-removing" */
  short			openings[MAXOPENINGS];
  short*			lastopening;
  
@@ -269,7 +269,7 @@ index 74e7369..74d4f7f 100644
  	}
      }
 diff --git a/doomgeneric/r_things.h b/doomgeneric/r_things.h
-index 256a5eb..5f2604c 100644
+index 256a5eb..740bb12 100644
 --- a/doomgeneric/r_things.h
 +++ b/doomgeneric/r_things.h
 @@ -22,7 +22,7 @@
@@ -277,7 +277,7 @@ index 256a5eb..5f2604c 100644
  
  
 -#define MAXVISSPRITES  	128
-+#define MAXVISSPRITES  	512	/* IC-705: bylo 128 */
++#define MAXVISSPRITES  	256	/* IC-705: bylo 128 */
  
  extern vissprite_t	vissprites[MAXVISSPRITES];
  extern vissprite_t*	vissprite_p;
