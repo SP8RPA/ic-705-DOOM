@@ -127,7 +127,7 @@ void ic_main(void)
     con_color(0xFFE0);
     con_puts("IC-705 DOOM  (doomgeneric + Freedoom)\n");
     con_puts("Modified firmware by SP8RPA\n");
-    con_puts("Version 0.3 (2026-12-03): fast OPL music, English texts\n");
+    con_puts("Version 0.4 (2026-12-03): smoother PBT/MULTI knobs\n");
     con_color(0xFFFF);
     con_show();
     if (sd_init() < 0) { printf("SD card ERROR (code %x)\n", (unsigned)sd_last_err); exit(1); }
