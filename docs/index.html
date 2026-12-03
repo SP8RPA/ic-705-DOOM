@@ -101,9 +101,43 @@
   <a class="btn alt" href="DOOM.BIN" download>DOOM.BIN</a>
   <a class="btn alt" href="https://freedoom.github.io/download.html" target="_blank" rel="noopener">Freedoom</a>
 </div>
-<p data-l="pl">Z paczki Freedoom weź plik <code>freedoom1.wad</code>. Na karcie:</p>
-<p data-l="en">From the Freedoom package take <code>freedoom1.wad</code>. On the card:</p>
-<div class="panel tree">IC-705/705EDOOM.dat<br>DOOM/DOOM.BIN<br>DOOM/FREEDOOM1.WAD</div>
+<ol data-l="en">
+  <li><b>Format the card in the radio</b>: MENU → SET → SD Card → Format. (This erases the card. The radio creates the <code>IC-705</code> folder itself.)</li>
+  <li>Put the card into your computer.</li>
+  <li>Copy the converted file <code>705EDOOM.dat</code> <b>into the <code>IC-705</code> folder</b>.</li>
+  <li>In the <b>main folder of the card</b> (next to <code>IC-705</code>, not inside it) create a new folder named <code>DOOM</code>.</li>
+  <li>Download <code>DOOM.BIN</code> (button above) and copy it into <code>DOOM</code>.</li>
+  <li>Download Freedoom (button above), <b>unpack the ZIP</b> and copy only <code>freedoom1.wad</code> into <code>DOOM</code>.</li>
+</ol>
+<ol data-l="pl">
+  <li><b>Sformatuj kartę w radiu</b>: MENU → SET → SD Card → Format. (To kasuje kartę. Radio samo założy folder <code>IC-705</code>.)</li>
+  <li>Włóż kartę do komputera.</li>
+  <li>Skopiuj przerobiony plik <code>705EDOOM.dat</code> <b>do folderu <code>IC-705</code></b>.</li>
+  <li>W <b>głównym folderze karty</b> (obok <code>IC-705</code>, nie w nim) utwórz nowy folder o nazwie <code>DOOM</code>.</li>
+  <li>Pobierz <code>DOOM.BIN</code> (przycisk wyżej) i skopiuj go do <code>DOOM</code>.</li>
+  <li>Pobierz Freedoom (przycisk wyżej), <b>rozpakuj ZIP</b> i skopiuj do <code>DOOM</code> tylko plik <code>freedoom1.wad</code>.</li>
+</ol>
+<p data-l="en">The card should look exactly like this:</p>
+<p data-l="pl">Karta ma wyglądać dokładnie tak:</p>
+<div class="panel tree">microSD<br>├── IC-705<br>│&nbsp;&nbsp;&nbsp;└── 705EDOOM.dat<br>└── DOOM<br>&nbsp;&nbsp;&nbsp;&nbsp;├── DOOM.BIN<br>&nbsp;&nbsp;&nbsp;&nbsp;└── freedoom1.wad</div>
+<div class="panel warn" style="margin-top:12px">
+  <p data-l="en"><b>Common mistakes</b></p>
+  <ul data-l="en">
+    <li>The <code>DOOM</code> folder put inside <code>IC-705</code> — it must be in the main folder of the card.</li>
+    <li>The browser renamed a download, e.g. <code>DOOM (1).BIN</code> or <code>705EDOOM (1).dat</code> — rename it back. Old copies: delete them.</li>
+    <li>Windows hides file extensions — the file must be <code>DOOM.BIN</code>, not <code>DOOM.BIN.txt</code> (turn on “File name extensions” in Explorer → View).</li>
+    <li>The whole Freedoom ZIP or its folder copied — only the <code>freedoom1.wad</code> file goes into <code>DOOM</code>.</li>
+    <li>Upper/lower case in names does not matter.</li>
+  </ul>
+  <p data-l="pl"><b>Częste błędy</b></p>
+  <ul data-l="pl">
+    <li>Folder <code>DOOM</code> wrzucony do <code>IC-705</code> — ma być w głównym folderze karty.</li>
+    <li>Przeglądarka zmieniła nazwę pobranego pliku, np. <code>DOOM (1).BIN</code> albo <code>705EDOOM (1).dat</code> — popraw nazwę, stare kopie usuń.</li>
+    <li>Windows ukrywa rozszerzenia — plik ma się nazywać <code>DOOM.BIN</code>, nie <code>DOOM.BIN.txt</code> (w Eksploratorze: Widok → „Rozszerzenia nazw plików”).</li>
+    <li>Skopiowany cały ZIP Freedoom albo jego folder — do <code>DOOM</code> idzie tylko plik <code>freedoom1.wad</code>.</li>
+    <li>Wielkość liter w nazwach nie ma znaczenia.</li>
+  </ul>
+</div>
 
 <h2 data-l="pl">4. Wgraj firmware</h2>
 <h2 data-l="en">4. Flash the firmware</h2>
