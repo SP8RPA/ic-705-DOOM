@@ -8,12 +8,14 @@ Doom na radiu krótkofalarskim Icom IC-705. Tak, naprawdę. 😎📻
 Gra (Freedoom) startuje z kafelka DOOM w menu FUNCTION radia i wczytuje się z karty SD.
 Gałka strojenia obraca, pokrętła PBT i MULTI służą do chodzenia, przyciski radia do strzelania,
 otwierania drzwi i menu, dźwięk leci z głośnika radia. Działa ok. 60 klatek na sekundę.
-Podczas gry radio nie odbiera i **nie nadaje**; wyjście z gry restartuje radio do normalnej pracy.
+Gra nie steruje nadajnikiem. Uwaga: **odbiornik pracuje dalej** — odbierany sygnał słychać w głośniku
+razem z grą (wyciszenie w przygotowaniu). Wyjście z gry restartuje radio do normalnej pracy.
 
 *The game (Freedoom) starts from a DOOM tile in the radio's FUNCTION menu and loads from the SD
 card. The tuning dial turns, PBT and MULTI move, the radio's buttons fire, use and open the menu,
-and sound comes from the radio's speaker, at about 60 fps. While playing the radio neither receives
-nor transmits; leaving the game restarts the radio into normal operation.*
+and sound comes from the radio's speaker, at about 60 fps. The game does not control the transmitter.
+Note: the receiver keeps running, so received audio is heard together with the game (muting is being
+worked on). Leaving the game restarts the radio into normal operation.*
 
 ## Stan / Status
 

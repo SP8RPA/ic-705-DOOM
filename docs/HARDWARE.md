@@ -71,6 +71,7 @@ Kod: `src/input_ic705.c`. Testy: `inputtest.c` … `inputtest4.c` (jako DOOM.BIN
 | SSICR 0x022B0030 (słowo 32 bity, dane 24 bity, zegar z zewnątrz); próbka w górnych 16 bitach | VERIFIED_STATIC |
 | Po zatrzymaniu radia SSIF0 dalej taktowany (SSICR 3C2B0033), **ok. 48 kHz** | OWNER_REPORTED 17181/17183 (pomiar 48768 Hz przy zegarze CPU przyjętym 400 MHz → CPU ok. 1,6% wolniejszy) |
 | Tryb DMA z przełączaniem zestawów wymaga **ponawiania bitu REN (CHCFG bit 30)** po każdym buforze (fabryka robi to w przerwaniu) — bez tego przesyła 2 bufory i staje | OWNER_REPORTED 17181 (stop) → 17183 (tony słychać) |
+| Po zatrzymaniu procesora głównego **odbiornik pracuje dalej**: odbierany sygnał słychać w głośniku razem z dźwiękiem gry — tor audio odbioru omija nasz SSIF0 (inaczej by zamilkł) | OWNER_REPORTED 03.12 (wersja 0.6 gry) |
 | Dźwięk z procesora **słychać w głośniku przy zatrzymanym radiu**, bez PTT | OWNER_REPORTED 17183 (tony 434 / 1730 Hz, syrena) |
 
 Kod: `plat_ic705.c` (plat_audio_*), `sound_ic705.c` (efekty, 8 kanałów), `music/` (muzyka:
