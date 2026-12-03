@@ -26,9 +26,10 @@ the warnings.*
 
 ## Przed grą / Before playing
 
-Odbiornik pracuje dalej podczas gry: ustaw tryb **FM**, **SQL** do oporu w prawo, **wolną
-częstotliwość**. Nie naciskaj PTT. / *The receiver keeps running while you play: set **FM**,
-**SQL** fully clockwise, a **free frequency**. Do not press PTT.*
+Ustaw **głośność (AF)** — w trakcie gry nie da się jej zmienić. Odbiornik pracuje dalej podczas
+gry: ustaw tryb **FM**, **SQL** do oporu w prawo, **wolną częstotliwość**. Nie naciskaj PTT.
+*Set the **volume (AF)** — it cannot be changed during the game. The receiver keeps running while
+you play: set **FM**, **SQL** fully clockwise, a **free frequency**. Do not press PTT.*
 
 ## Repo
 
