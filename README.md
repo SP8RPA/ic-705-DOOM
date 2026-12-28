@@ -2,6 +2,8 @@
 
 **Modified firmware by SP8RPA**
 
+**[☕ Support my projects on Ko-fi · Wesprzyj moje projekty](https://ko-fi.com/sp8rpa)**
+
 Doom (Freedoom) on an Icom IC-705 transceiver. 😎📻
 *Doom (Freedoom) na radiu Icom IC-705.*
 
